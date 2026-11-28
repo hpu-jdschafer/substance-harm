@@ -115,16 +115,16 @@ h1.title { font-size: clamp(28px, 7.5vw, 38px); line-height: 1.15; color: var(--
   position: relative; height: 60px; touch-action: none; user-select: none; -webkit-user-select: none;
   margin: 0 14px; cursor: pointer;
 }
-.track .rail { position: absolute; left: 0; right: 0; top: 26px; height: 8px; border-radius: 8px; background: var(--panel-3); }
+.track .rail { position: absolute; left: 0; right: 0; top: 26px; height: 8px; border-radius: 8px; background: #9DBDCE; }
 .track .fill { position: absolute; left: 0; top: 26px; height: 8px; border-radius: 8px; background: var(--teal); width: 0; }
 .track .thumb {
   position: absolute; top: 16px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%;
   background: var(--navy); border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 40, 86, .35);
 }
 .track .tickmarks { position: absolute; left: 0; right: 0; top: 26px; height: 8px; pointer-events: none; }
-.track .tickmarks i { position: absolute; top: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #fff; opacity: .9; }
+.track .tickmarks i { position: absolute; top: 1.5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #fff; }
 .track.unset .fill, .track.unset .thumb { display: none; }
-.track.unset .rail { background: var(--panel-3); }
+.track.unset .rail { background: #9DBDCE; }
 .nums { display: flex; justify-content: space-between; margin: -6px 0 0; font-size: 15px; color: var(--slate-strong); font-variant-numeric: tabular-nums; }
 .nums span { flex: 0 1 28px; min-width: 0; padding: 4px 0; text-align: center; cursor: pointer; border-radius: 6px; }
 .nums span.on { font-weight: 800; color: var(--navy); }
@@ -140,7 +140,7 @@ h1.title { font-size: clamp(28px, 7.5vw, 38px); line-height: 1.15; color: var(--
 
 /* ---------- Review ---------- */
 .review-head, .review button { display: grid; grid-template-columns: 1fr 64px 72px 18px; align-items: center; gap: 4px; }
-.review-head { padding: 0 4px 8px; font-size: 14px; font-weight: 700; color: var(--slate-strong); }
+.review-head { padding: 0 4px 8px; font-size: 16px; font-weight: 800; color: var(--slate-strong); }
 .review-head .user, .review-head .society { text-align: center; }
 .review-head .user { color: var(--user); }
 .review-head .society { color: var(--society); }

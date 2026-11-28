@@ -16,6 +16,11 @@ main.wide { max-width: 1680px; padding: 18px 36px 28px; }
 .collect .count-label { font-size: 32px; color: var(--slate); margin-top: 8px; }
 .collect .join { font-size: 26px; margin-top: 28px; color: var(--ink); }
 .collect .empty-title { font-size: 48px; color: var(--navy); margin: 40px 0 0; }
+.collect.two { display: flex; justify-content: center; align-items: center; gap: 96px; padding: 48px 0 8px; }
+.collect-count { text-align: center; }
+.collect-join { text-align: center; }
+.collect-join .qr { width: 300px; height: 300px; display: block; margin: 0 auto; }
+.collect-join .join { font-size: 26px; margin-top: 12px; line-height: 1.35; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 36px; }
 .toolbar .btn { font-size: 17px; }
 .status-line { text-align: center; font-size: 15px; color: var(--slate); margin-top: 18px; }
@@ -47,37 +52,43 @@ body.staged .foot { display: none; }
 .panel { position: absolute; left: 1110px; top: 140px; width: 790px; bottom: 64px; }
 
 .sfoot { position: absolute; left: 64px; right: 40px; bottom: 14px; height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.sfoot .fn { margin: 0; font-size: 20px; color: #3E5F72; }
-.snav { display: flex; align-items: center; gap: 6px; font-size: 16px; color: #8AA3B1; flex: 0 0 auto; }
-.snav button { background: none; border: 0; color: #8AA3B1; font-size: 16px; padding: 4px 8px; border-radius: 6px; }
+.sfoot .fn { margin: 0; font-size: 21px; color: #2F4D5E; }
+.snav { display: flex; align-items: center; gap: 6px; font-size: 17px; color: #5E7C8D; flex: 0 0 auto; }
+.snav .n { margin-right: 18px; }
+.snav button { background: none; border: 0; color: #5E7C8D; font-size: 17px; padding: 4px 8px; border-radius: 6px; }
 .snav button[aria-label] { font-size: 28px; line-height: 1; }
 .snav button:hover { color: var(--navy); background: var(--panel-1); }
 .snav button:disabled { opacity: .35; cursor: default; }
 
 /* Radar */
-.radar .ring { fill: none; stroke: #DCE8EE; stroke-width: 1.5; }
-.radar .ring.outer { stroke: #B5D2E0; stroke-width: 2.5; }
-.radar .spoke { stroke: #DCE8EE; stroke-width: 1.5; }
-.radar .ring-label { font-size: 20px; font-weight: 600; fill: #5E7C8D; }
+.radar .ring { fill: none; stroke: #C8DAE4; stroke-width: 1.6; }
+.radar .ring.outer { stroke: #93B6C9; stroke-width: 2.5; }
+.radar .spoke { stroke: #C8DAE4; stroke-width: 1.6; }
+.radar .ring-label { font-size: 23px; font-weight: 700; fill: #3E5F72; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
 .radar .lab { font-size: 27px; font-weight: 700; fill: var(--ink); }
 .radar .lab-sub { font-size: 23px; font-weight: 500; fill: #3E5F72; }
-.radar .tag { font-size: 20px; font-weight: 650; fill: #6A3E97; }
+.radar .tag { font-size: 20px; font-weight: 750; fill: #552587; }
 .radar .series .seg { stroke-width: 5; stroke-linejoin: round; }
 .radar .series.class .seg { stroke-dasharray: 0.1 11; stroke-linecap: round; stroke-width: 5.5; }
 .radar .series.user .seg { stroke: #1C5FC4; }
 .radar .series.society .seg { stroke: #23873F; }
+/* Class averages: lighter versions of the estimate colors, identical on both screens of each pair */
+.radar .series.class.user .seg { stroke: #719BD9; }
+.radar .series.class.society .seg { stroke: #75AD85; }
 .radar .series.class .mk { fill: #fff; stroke-width: 4.5; }
-.radar .series.class.user .mk { stroke: #1C5FC4; }
-.radar .series.class.society .mk { stroke: #23873F; }
+.radar .series.class.user .mk { stroke: #719BD9; }
+.radar .series.class.society .mk { stroke: #75AD85; }
 .radar .series.est .mk { stroke: #fff; stroke-width: 2.5; }
 .radar .series.est.user .mk { fill: #1C5FC4; }
 .radar .series.est.society .mk { fill: #23873F; }
-.radar .policy .sector { fill: #7A4CA8; fill-opacity: .17; }
+.radar .policy .sector { fill: #7A4CA8; fill-opacity: .23; }
 .radar .policy .sector-edge { fill: none; stroke: #7A4CA8; stroke-width: 3.5; }
 .radar .policy .sector-side { stroke: #7A4CA8; stroke-opacity: .35; stroke-width: 1.5; }
 
 /* Panel */
 .keys { display: grid; gap: 14px; }
+.keys.row { display: flex; gap: 30px; }
+.keys.row .key { font-size: 25px; }
 .key { display: flex; align-items: center; gap: 14px; font-size: 28px; font-weight: 600; color: var(--ink); }
 .scale-note, .count-note { font-size: 22px; color: #3E5F72; margin: 22px 0 0; }
 .count-note { margin-top: 8px; }
@@ -92,7 +103,8 @@ body.staged .foot { display: none; }
 svg.gap { display: block; width: 790px; height: auto; }
 svg.gap .dir { font-size: 21px; font-weight: 700; fill: var(--navy); }
 svg.gap .blab { font-size: 22px; font-weight: 600; fill: var(--ink); }
-svg.gap .bval { font-size: 22px; font-weight: 800; fill: var(--ink); font-variant-numeric: tabular-nums; }
+svg.gap .blab-sub { font-size: 18px; font-weight: 500; fill: #3E5F72; }
+svg.gap .bval { font-size: 24px; font-weight: 800; fill: var(--ink); font-variant-numeric: tabular-nums; }
 svg.gap .zero { stroke: var(--navy); stroke-width: 3; }
 svg.gap .tick { font-size: 18px; fill: #3E5F72; }
 
@@ -100,6 +112,7 @@ svg.gap .tick { font-size: 18px; fill: #3E5F72; }
 .law h2 { margin: 0; font-size: 32px; color: #5B2D8A; }
 .law-sub { margin: 0 0 12px; font-size: 21px; color: #3E5F72; }
 .tier { display: flex; align-items: center; gap: 12px; font-size: 22px; margin: 4px 0; }
+.tier b { flex: 0 0 30px; text-align: right; color: #552587; font-size: 23px; }
 .tier svg { flex: 0 0 48px; }
 .law-note { font-size: 19px; color: #3E5F72; margin: 14px 0 0; }
 .law + .prompt { margin-top: 28px; padding-top: 20px; }

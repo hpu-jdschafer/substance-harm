@@ -71,7 +71,13 @@ def run_student(browser, plan=None, shots=False, drop_first=False, ctx=None):
                 set_value(page, "u", 4); set_value(page, "o", 7)
                 page.click("[data-act=defs]"); page.wait_for_selector(".sheet")
                 check("definitions match the finalized wording", "Harm to an individual’s health and well-being." in page.inner_text(".sheet").replace("\u00a0", " ") and "Harm caused to society as a whole." in page.inner_text(".sheet").replace("\u00a0", " "))
+                page.keyboard.press("Tab"); page.keyboard.press("Tab")
+                check("Tab stays inside the definitions dialog", page.evaluate("document.querySelector('.sheet').contains(document.activeElement)"))
+                page.keyboard.press("Escape"); page.wait_for_selector(".sheet", state="detached")
+                check("Escape closes definitions and returns focus to the Definitions button", page.evaluate("document.activeElement.dataset.act") == "defs")
+                page.click("[data-act=defs]"); page.wait_for_selector(".sheet")
                 page.click("[data-act=close-defs-btn]")
+                check("Close also returns focus to the Definitions button", page.evaluate("document.activeElement.dataset.act") == "defs")
                 check("opening definitions does not change ratings", page.inner_text(".scale[data-dim=u] .scale-value").startswith("4") and page.inner_text(".scale[data-dim=o] .scale-value").startswith("7"))
         if shots and i == 0: page.screenshot(path=f"{SHOTS}/2-rate-unset.png", full_page=True)
         rate_current(page, plan)
@@ -205,7 +211,7 @@ try:
         ip.keyboard.press("ArrowRight"); ip.wait_for_selector("svg.gap")
         bars = ip.eval_on_selector_all("svg.gap text.bval", "els => els.map(e => e.textContent)")
         names = ip.eval_on_selector_all("svg.gap text.blab", "els => els.map(e => e.textContent)")
-        byname = {CHART[k]: k for k in SURVEY}
+        byname = {(CHART[k].split(" (")[0] if (" (" in CHART[k] and len(CHART[k]) > 20) else CHART[k]): k for k in SURVEY}
         gaps = {k: res["substances"][k]["user"] - LOCKED[k][0] for k in SURVEY}
         shown = [float(b.replace("−", "-").replace("+", "")) for b in bars]
         check("perception gaps equal class average minus estimate", all(abs(shown[i] - round(gaps[byname[n]], 1)) < 0.051 for i, n in enumerate(names)))

@@ -14,7 +14,7 @@
 
   var COPY = {
     title: 'Which substances do the most harm?',
-    intro: 'Rate each of the 15 substances across two types of harm, based on your current understanding. Consider the harm generally associated with each substance, rather than exceptional or extreme cases.',
+    intro: 'Based on your current understanding, rate each of the 15 substances for two types of harm. Consider the harm generally associated with each substance, rather than extreme cases.',
     userLabel: 'Harm to the user',
     userDef: 'Harm to an individual’s health and well-being.',
     societyLabel: 'Harm to society',
@@ -147,7 +147,7 @@
         '<div class="thumb" style="left:' + pct + '%"></div>' +
       '</div>' +
       '<div class="nums" aria-hidden="true">' + nums + '</div>' +
-      '<div class="ends" aria-hidden="true"><span>No harm</span><span>Extremely harmful</span></div>' +
+      '<div class="ends" aria-hidden="true"><span>No harm</span><span>Extreme harm</span></div>' +
     '</fieldset>';
   }
 
@@ -200,17 +200,36 @@
       '<h2 id="defs-h">Definitions</h2>' + defsHTML() +
       '<button class="btn block" data-act="close-defs-btn">Close</button></div></div>';
   }
+  // Definitions dialog: background is inert, Tab stays inside, Escape / Close / backdrop all close it,
+  // and focus returns to the Definitions button. One document-level key handler serves every opening.
+  function closeDefs() {
+    if (!defsOpen) return;
+    defsOpen = false;
+    renderRate();
+    var opener = app.querySelector('[data-act=defs]');
+    if (opener) opener.focus();
+  }
   function bindDefs() {
     var bd = app.querySelector('[data-act=close-defs]');
     if (!bd) return;
-    var close = function () { defsOpen = false; renderRate(); };
-    bd.addEventListener('click', function (e) { if (e.target === bd) close(); });
-    app.querySelector('[data-act=close-defs-btn]').onclick = close;
+    var card = app.querySelector('.card.rate');
+    if (card) { card.setAttribute('inert', ''); card.setAttribute('aria-hidden', 'true'); }
+    bd.addEventListener('click', function (e) { if (e.target === bd) closeDefs(); });
+    app.querySelector('[data-act=close-defs-btn]').onclick = closeDefs;
     app.querySelector('[data-act=close-defs-btn]').focus();
-    document.addEventListener('keydown', function onKey(e) {
-      if (e.key === 'Escape' && defsOpen) { document.removeEventListener('keydown', onKey); close(); }
-    });
   }
+  document.addEventListener('keydown', function (e) {
+    if (!defsOpen) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeDefs(); return; }
+    if (e.key === 'Tab') {
+      var items = app.querySelectorAll('.sheet button, .sheet [href], .sheet [tabindex]:not([tabindex="-1"])');
+      if (!items.length) return;
+      var first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!app.querySelector('.sheet').contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    }
+  });
 
   function bindScale(dim, id) {
     var field = app.querySelector('.scale[data-dim=' + dim + ']');

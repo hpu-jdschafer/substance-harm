@@ -56,6 +56,7 @@ try:
     for i in range(18):
         clamp = lambda x: max(0, min(10, round(x + random.gauss(0, 1.6))))
         r = {k: {"u": clamp(u), "o": clamp(o)} for k, (u, o) in TYPICAL.items()}
+        r["vapes"]["o"] = 3   # class average exactly equals the estimate (3.0): tests the exact-zero gap
         assert post({"action": "submit", "sessionId": sid, "submissionId": str(uuid.uuid4()), "order": order, "ratings": r})["ok"]
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -71,6 +72,13 @@ try:
                 for bad in pg.evaluate(CHECK): problems.append(f"{w}x{h} screen {s}: {bad}")
                 if pg.evaluate("document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1"):
                     problems.append(f"{w}x{h} screen {s}: page scrolls")
+            pg.keyboard.press("ArrowLeft"); pg.keyboard.press("ArrowLeft"); time.sleep(0.3)   # back to screen 4
+            zero = pg.evaluate("""() => { const t=[...document.querySelectorAll('svg.gap text.blab')].find(e=>e.textContent==='Nicotine vapes');
+              const y=+t.getAttribute('y'); const v=[...document.querySelectorAll('svg.gap text.bval')].find(e=>Math.abs(+e.getAttribute('y')-y)<1);
+              const bars=[...document.querySelectorAll('svg.gap rect')].filter(r=>Math.abs(+r.getAttribute('y')+14+8-y)<1);
+              return [v.textContent, bars.length]; }""")
+            if zero != ["0.0", 0]: problems.append(f"{w}x{h}: exact-zero gap shows {zero}")
+            pg.keyboard.press("ArrowRight"); pg.keyboard.press("ArrowRight"); time.sleep(0.3)
             # back and forward again: same screen, nothing changes
             pg.keyboard.press("ArrowLeft"); pg.keyboard.press("ArrowRight"); time.sleep(0.3)
         res = post({"action": "results", "passcode": "test-passcode-123"})

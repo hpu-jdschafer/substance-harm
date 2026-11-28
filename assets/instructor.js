@@ -13,15 +13,16 @@
   var SVGNS = 'http://www.w3.org/2000/svg';
 
   var BLUE = '#1C5FC4', GREEN = '#23873F', PURPLE = '#7A4CA8';
+  var BLUE_LIGHT = '#719BD9', GREEN_LIGHT = '#75AD85';   // class averages: lighter than the estimates
 
   var SCREENS = [
     null,
     { title: 'Our class: <em>harm to the user</em>', bar: 'navy', series: [['class', 'user']], panel: 'classOnly', dim: 'user',
       prompt: ['What stands out?', 'Which substances did we rate highest? Lowest? Why?'] },
-    { title: 'Harm to the user: <em>our class vs. the evidence</em>', bar: 'navy', series: [['class', 'user'], ['est', 'user']], panel: 'gap', dim: 'user', foot: true },
+    { title: 'Harm to the user: <em>our class vs. evidence-informed estimates</em>', bar: 'navy', series: [['class', 'user'], ['est', 'user']], panel: 'gap', dim: 'user', foot: true },
     { title: 'Our class: <em>harm to society</em>', bar: 'green', series: [['class', 'society']], panel: 'classOnly', dim: 'society',
       prompt: ['What changes when we consider harm to society rather than harm to the user?'] },
-    { title: 'Harm to society: <em>our class vs. the evidence</em>', bar: 'green', series: [['class', 'society'], ['est', 'society']], panel: 'gap', dim: 'society', foot: true },
+    { title: 'Harm to society: <em>our class vs. evidence-informed estimates</em>', bar: 'green', series: [['class', 'society'], ['est', 'society']], panel: 'gap', dim: 'society', foot: true },
     { title: 'Comparing harm to the user <em>and harm to society</em>', bar: 'navy', series: [['est', 'user'], ['est', 'society']], panel: 'both', foot: true,
       prompt: ['Are the substances that cause the most harm to users also the ones that cause the most harm to society?'] },
     { title: 'Harm vs. <em>Hawaiʻi drug law</em>', bar: 'navy', series: [['est', 'user'], ['est', 'society']], panel: 'law', policy: true, foot: true,
@@ -42,9 +43,8 @@
   }
   function t(s) { return esc(s).replace(/ (\S+)$/, '&nbsp;$1'); }   // no orphaned last word
   function signed(v) {
-    var r = Math.round(v * 10) / 10;
-    if (r === 0) return '0.0';
-    return (r > 0 ? '+' : '−') + Math.abs(r).toFixed(1);
+    if (v === 0) return '0.0';
+    return (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1);
   }
   function pass() { try { return sessionStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; } }
   function setPass(p) { try { if (p) sessionStorage.setItem(PASS_KEY, p); else sessionStorage.removeItem(PASS_KEY); } catch (e) {} }
@@ -52,14 +52,19 @@
   function call(action, extra) {
     var payload = { action: action, passcode: pass() };
     Object.keys(extra || {}).forEach(function (k) { payload[k] = extra[k]; });
-    return fetch(API, {
+    var timer;
+    var timeout = new Promise(function (_, reject) {
+      timer = setTimeout(function () { var e = new Error('The server took too long to respond.'); e.code = 'timeout'; reject(e); }, 20000);
+    });
+    return Promise.race([fetch(API, {
       method: 'POST', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
-    }).then(function (r) { return r.json(); }).then(function (j) {
+    }).then(function (r) { return r.json(); }), timeout]).then(function (j) {
+      clearTimeout(timer);
       if (!j.ok) { var e = new Error(j.message || j.error); e.code = j.error; throw e; }
       return j;
-    });
+    }, function (err) { clearTimeout(timer); throw err; });
   }
 
   function loadData() {
@@ -92,9 +97,12 @@
     return typeof v === 'number' ? v : null;
   }
   function estVal(id, dim) { return data.bench.values[id][dim]; }
+  // Rounded to 0.1 once, so bar length, direction, label, and sort all agree.
   function gap(id, dim) {
     var c = classVal(id, dim);
-    return c === null ? null : c - estVal(id, dim);
+    if (c === null) return null;
+    var g = Math.round((c - estVal(id, dim)) * 10) / 10;
+    return g === 0 ? 0 : g;
   }
   // One symmetric range for both perception-gap charts, wide enough for every gap.
   function gapRange() {
@@ -176,7 +184,9 @@
         if (v === null) return;
         var p = pt(i, v);
         // Where both harm lines meet at one value, the inner green marker keeps the blue one visible.
-        var r = kind === 'class' ? 11 : (both ? (k === 0 ? 12 : 8) : 10);
+        // Hollow class rings are larger than the filled estimate dots, so a dot stays visible inside a ring
+        // when the two values match.
+        var r = kind === 'class' ? 13 : (both ? (k === 0 ? 12 : 8) : 8.5);
         g.appendChild(el('circle', { cx: p[0], cy: p[1], r: r, class: 'mk' }));
       });
       svg.appendChild(g);
@@ -215,14 +225,13 @@
   /* ---------- Panel pieces ---------- */
   function keyHTML(kind, color, label) {
     var sw = kind === 'class'
-      ? '<svg width="76" height="28" aria-hidden="true"><line x1="4" y1="14" x2="72" y2="14" stroke="' + color + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 11"/><circle cx="38" cy="14" r="9" fill="#fff" stroke="' + color + '" stroke-width="4"/></svg>'
+      ? '<svg width="76" height="30" aria-hidden="true"><line x1="4" y1="15" x2="72" y2="15" stroke="' + color + '" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="0.1 11"/><circle cx="38" cy="15" r="11" fill="#fff" stroke="' + color + '" stroke-width="4.5"/></svg>'
       : '<svg width="76" height="28" aria-hidden="true"><line x1="4" y1="14" x2="72" y2="14" stroke="' + color + '" stroke-width="5"/><circle cx="38" cy="14" r="9" fill="' + color + '"/></svg>';
     return '<div class="key">' + sw + '<span>' + esc(label) + '</span></div>';
   }
   function wedgeSwatch(v) {
     var r = 8 + 30 * v / 10;   // radius grows with restrictiveness
-    var x1 = 4 + r * Math.sin(Math.PI / 4), y1 = 40 - r * Math.cos(Math.PI / 4);
-    return '<svg width="48" height="44" aria-hidden="true"><path d="M4,40 L4,' + (40 - r) + ' A' + r + ',' + r + ' 0 0 1 ' + (4 + r) + ',40 Z" fill="' + PURPLE + '" fill-opacity="0.2" stroke="' + PURPLE + '" stroke-width="2.5"/></svg>';
+    return '<svg width="48" height="44" aria-hidden="true"><path d="M4,40 L4,' + (40 - r) + ' A' + r + ',' + r + ' 0 0 1 ' + (4 + r) + ',40 Z" fill="' + PURPLE + '" fill-opacity="0.23" stroke="' + PURPLE + '" stroke-width="2.5"/></svg>';
   }
 
   function gapBars(dim, fresh) {
@@ -230,21 +239,28 @@
     var range = gapRange();
     var rows = data.spokes.filter(function (id) { return gap(id, dim) !== null; })
       .sort(function (a, b) { return gap(a, dim) - gap(b, dim) || data.survey.indexOf(a) - data.survey.indexOf(b); });
-    var W = 790, labelW = 360, plotL = labelW + 14, plotR = W - 8, mid = (plotL + plotR) / 2, half = (plotR - plotL) / 2 - 58;
-    var top = 44, rowH = 40, H = top + rows.length * rowH + 46;
+    // Long labels put their parenthetical on a second, smaller line, which frees width for the bars.
+    var W = 790, labelW = 250, plotL = labelW + 16, plotR = W - 6, mid = (plotL + plotR) / 2, half = (plotR - plotL) / 2 - 64;
+    var top = 40, rowH = 44, H = top + rows.length * rowH + 44;
     var o = ['<svg class="gap" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Perception gap by substance">'];
-    o.push('<text x="' + (mid - 14) + '" y="24" text-anchor="end" class="dir">Rated lower</text>');
-    o.push('<text x="' + (mid + 14) + '" y="24" class="dir">Rated higher</text>');
+    o.push('<text x="' + (mid - 14) + '" y="22" text-anchor="end" class="dir">Rated lower</text>');
+    o.push('<text x="' + (mid + 14) + '" y="22" class="dir">Rated higher</text>');
     rows.forEach(function (id, j) {
       var g = gap(id, dim), y = top + j * rowH + rowH / 2;
-      var w = Math.abs(g) / range * half, x = g >= 0 ? mid : mid - w;
-      o.push('<text x="' + labelW + '" y="' + (y + 8) + '" text-anchor="end" class="blab">' + esc(data.byId[id].chartLabel) + '</text>');
-      o.push('<rect x="' + x.toFixed(1) + '" y="' + (y - 13) + '" width="' + Math.max(w, 2).toFixed(1) + '" height="26" rx="4" fill="' + color + '"/>');
-      var tx = g >= 0 ? mid + w + 10 : mid - w - 10;
-      o.push('<text x="' + tx.toFixed(1) + '" y="' + (y + 8) + '" text-anchor="' + (g >= 0 ? 'start' : 'end') + '" class="bval">' + signed(g) + '</text>');
+      var label = data.byId[id].chartLabel, cut = label.indexOf(' (');
+      if (cut > 0 && label.length > 20) {
+        o.push('<text x="' + labelW + '" y="' + (y - 2) + '" text-anchor="end" class="blab">' + esc(label.slice(0, cut)) + '</text>');
+        o.push('<text x="' + labelW + '" y="' + (y + 17) + '" text-anchor="end" class="blab-sub">' + esc(label.slice(cut + 1)) + '</text>');
+      } else {
+        o.push('<text x="' + labelW + '" y="' + (y + 8) + '" text-anchor="end" class="blab">' + esc(label) + '</text>');
+      }
+      var w = Math.abs(g) / range * half;
+      if (g !== 0) o.push('<rect x="' + (g > 0 ? mid : mid - w).toFixed(1) + '" y="' + (y - 14) + '" width="' + w.toFixed(1) + '" height="28" rx="4" fill="' + color + '"/>');
+      var tx = g < 0 ? mid - w - 10 : mid + w + 10;
+      o.push('<text x="' + tx.toFixed(1) + '" y="' + (y + 8) + '" text-anchor="' + (g < 0 ? 'end' : 'start') + '" class="bval">' + signed(g) + '</text>');
     });
     var axisY = top + rows.length * rowH + 4;
-    o.push('<line x1="' + mid + '" y1="' + (top - 8) + '" x2="' + mid + '" y2="' + axisY + '" class="zero"/>');
+    o.push('<line x1="' + mid + '" y1="' + (top - 6) + '" x2="' + mid + '" y2="' + axisY + '" class="zero"/>');
     [-range, -range / 2, 0, range / 2, range].forEach(function (v) {
       var x = mid + v / range * half;
       o.push('<text x="' + x.toFixed(1) + '" y="' + (axisY + 26) + '" text-anchor="middle" class="tick">' + (v === 0 ? '0' : (v > 0 ? '+' : '−') + String(Math.abs(v))) + '</text>');
@@ -260,22 +276,21 @@
 
   function panelHTML(scr, fresh) {
     var color = scr.dim === 'society' ? GREEN : BLUE;
-    var n = results ? results.count : 0;
-    var countLine = '<p class="count-note">' + n + (n === 1 ? ' response' : ' responses') + '</p>';
+    var light = scr.dim === 'society' ? GREEN_LIGHT : BLUE_LIGHT;
     if (scr.panel === 'classOnly') {
-      return '<div class="keys">' + keyHTML('class', color, 'Our class average') + '</div>' +
-        '<p class="scale-note">0 = No harm · 10 = Extremely harmful</p>' + countLine + promptHTML(scr.prompt);
+      return '<div class="keys">' + keyHTML('class', light, 'Our class average') + '</div>' +
+        '<p class="scale-note">0 = No harm · 10 = Extreme harm</p>' + promptHTML(scr.prompt);
     }
     if (scr.panel === 'gap') {
-      return '<div class="keys">' + keyHTML('class', color, 'Our class average') + keyHTML('est', color, 'Evidence-informed estimate') + '</div>' +
+      return '<div class="keys row">' + keyHTML('class', light, 'Our class average') + keyHTML('est', color, 'Evidence-informed estimate') + '</div>' +
         gapBars(scr.dim, fresh);
     }
     var keys = '<div class="keys">' + keyHTML('est', BLUE, 'Harm to the user') + keyHTML('est', GREEN, 'Harm to society') + '</div>';
     if (scr.panel === 'both') {
-      return keys + '<p class="scale-note">' + t('Evidence-informed estimates. Each harm scale is relative, with the most harmful substance at or near 10.') + '</p>' + promptHTML(scr.prompt);
+      return keys + '<p class="scale-note">' + t('Each domain uses its own relative harm scale, from 0 to 10.') + '</p>' + promptHTML(scr.prompt);
     }
     var tiers = data.bench.lawTiers.map(function (tr) {
-      return '<div class="tier">' + wedgeSwatch(tr.value) + '<span>' + t(tr.label) + '</span></div>';
+      return '<div class="tier">' + wedgeSwatch(tr.value) + '<b>' + tr.value + '</b><span>' + t(tr.label) + '</span></div>';
     }).join('');
     return keys +
       '<div class="law' + (fresh ? ' fresh' : '') + '"><h2>Hawaiʻi drug law</h2><p class="law-sub">Relative legal restrictiveness</p>' + tiers +
@@ -294,7 +309,8 @@
         '<aside class="panel">' + panelHTML(scr, fresh) + '</aside>' +
         '<footer class="sfoot"><p class="fn">' + foot + '</p>' +
           '<nav class="snav" aria-label="Reveal steps">' +
-            '<button data-act="home" title="Back to responses">Responses</button>' +
+            (scr.series.some(function (x) { return x[0] === 'class'; }) ? '<span class="n">' + results.count + (results.count === 1 ? ' response' : ' responses') + '</span>' : '') +
+            '<button data-act="home" title="Back to the response count">Exit results</button>' +
             '<button data-act="prev" aria-label="Previous screen">‹</button>' +
             '<span>' + ui.step + ' of ' + LAST + '</span>' +
             '<button data-act="next" aria-label="Next screen"' + (ui.step === LAST ? ' disabled' : '') + '>›</button>' +
@@ -333,11 +349,27 @@
     ui.prev = ui.step; ui.step = step;
     if (step === 0) { startPolling(); render(); return; }
     stopPolling();
-    var need = !results || ui.prev === 0;
-    (need ? fetchResults() : Promise.resolve()).then(render, function (err) {
+    // One snapshot of class results is used for all six screens; it is refreshed when leaving the
+    // collecting screen.
+    if (results && ui.prev !== 0) { render(); return; }
+    renderLoading();
+    fetchResults().then(render, function (err) {
       if (err.code === 'bad_passcode' || err.code === 'locked') { setPass(''); login(err.message); return; }
-      alert('Could not load results: ' + err.message); ui.step = 0; render();
+      renderLoadError(err, step);
     });
+  }
+  function renderLoading() {
+    document.body.classList.remove('staged');
+    app.innerHTML = '<section class="collect"><h1 class="empty-title">Loading class results…</h1></section>';
+  }
+  function renderLoadError(err, step) {
+    document.body.classList.remove('staged');
+    app.innerHTML = '<section class="collect"><h1 class="empty-title">Couldn’t load class results</h1>' +
+      '<p class="join">' + esc(err.message || 'Connection problem.') + ' Check the connection and try again.</p>' +
+      '<div class="toolbar"><button class="btn" data-act="retry">Try again</button>' +
+      '<button class="btn secondary" data-act="home">Back to responses</button></div></section>';
+    app.querySelector('[data-act=retry]').onclick = function () { ui.step = 0; go(step); };
+    app.querySelector('[data-act=home]').onclick = function () { go(0); };
   }
   function fetchResults() {
     return call('results').then(function (j) {
@@ -353,21 +385,26 @@
 
   /* ---------- Collecting: count, export, reset ---------- */
   function renderCollect() {
-    var studentUrl = location.href.replace(/instructor\.html.*$/, '');
+    var studentUrl = window.STUDENT_URL || location.href.replace(/instructor\.html.*$/, '');
     app.innerHTML =
-      '<section class="collect">' +
-        '<div class="count" id="count" aria-live="polite">' + count + '</div>' +
-        '<div class="count-label" id="count-label">' + (count === 1 ? 'response received' : 'responses received') + '</div>' +
-        '<p class="join">Join at <strong>' + esc(studentUrl.replace(/^https?:\/\//, '')) + '</strong></p>' +
-        '<div class="toolbar">' +
-          '<button class="btn" data-act="reveal">Show class results</button>' +
-          '<button class="btn secondary" data-act="export">Download CSV</button>' +
-          '<button class="btn secondary" data-act="reset">Reset responses…</button>' +
-          '<button class="btn secondary" data-act="lock">Lock</button>' +
+      '<section class="collect two">' +
+        '<div class="collect-count">' +
+          '<div class="count" id="count" aria-live="polite">' + count + '</div>' +
+          '<div class="count-label" id="count-label">' + (count === 1 ? 'response received' : 'responses received') + '</div>' +
         '</div>' +
-        '<p class="status-line" id="status"></p>' +
-        '<p class="status-line">Use the arrow keys or a presentation clicker to move through the six results screens.</p>' +
-      '</section>';
+        '<div class="collect-join">' +
+          '<img class="qr" src="assets/student-qr.svg" alt="QR code for ' + esc(studentUrl) + '">' +
+          '<p class="join">Scan or go to<br><strong>' + esc(studentUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</strong></p>' +
+        '</div>' +
+      '</section>' +
+      '<div class="toolbar">' +
+        '<button class="btn" data-act="reveal">Show class results</button>' +
+        '<button class="btn secondary" data-act="export">Download CSV</button>' +
+        '<button class="btn secondary" data-act="reset">Reset responses…</button>' +
+        '<button class="btn secondary" data-act="lock">Sign out</button>' +
+      '</div>' +
+      '<p class="status-line" id="status"></p>' +
+      '<p class="status-line">Use the arrow keys or a presentation clicker to move through the six results screens.</p>';
     app.querySelector('[data-act=reveal]').onclick = function () { go(1); };
     app.querySelector('[data-act=export]').onclick = exportCsv;
     app.querySelector('[data-act=reset]').onclick = confirmReset;

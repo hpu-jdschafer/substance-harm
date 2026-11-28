@@ -1,7 +1,7 @@
 {
   "status": "Locked November 28, 2026 (instructor decision)",
   "footnote": "Harm benchmarks are averages of three AI-generated estimates informed by published expert assessments. Illustrative, not a validated index.",
-  "lawNote": "Legal restrictiveness reflects Hawaiʻi law, not enforcement frequency or severity.",
+  "lawNote": "Legal restrictiveness reflects Hawaiʻi law for adult personal possession, not enforcement frequency or severity.",
   "lawTiers": [
     {
       "value": 10,
@@ -13,7 +13,7 @@
     },
     {
       "value": 4,
-      "label": "Medical cannabis; otherwise small amounts are a civil fine"
+      "label": "Medical cannabis; small amounts otherwise subject to a civil fine"
     },
     {
       "value": 2,

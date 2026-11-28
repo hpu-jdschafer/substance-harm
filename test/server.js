@@ -51,7 +51,7 @@ props.INSTRUCTOR_PASSCODE = 'test-passcode-123';
 /* ---------- Fault injection for weak-connection tests ---------- */
 let dropNextSubmitResponse = false;   // process the submit, then drop the connection before replying
 
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/__fault') { dropNextSubmitResponse = url.searchParams.get('drop') === '1'; res.end('ok'); return; }
@@ -73,7 +73,7 @@ const server = http.createServer((req, res) => {
   }
   if (url.pathname === '/config.js') {
     res.setHeader('content-type', 'text/javascript');
-    res.end("window.HARM_API = 'http://localhost:" + PORT + "/exec';"); return;
+    res.end("window.HARM_API = 'http://localhost:" + PORT + "/exec'; window.STUDENT_URL = 'https://hpu-jdschafer.github.io/substance-harm/';"); return;
   }
   let p = path.join(ROOT, decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname));
   if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.statusCode = 404; res.end('not found'); return; }
