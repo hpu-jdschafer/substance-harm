@@ -1,11 +1,12 @@
 # PH3020 Chapter 11 activity: Which substances do the most harm?
 
-Students rate 15 substances on two 0–10 scales on their phones. The instructor view shows the live count and controls reset and CSV export. Reveal screens come next, after the reference and legal-status tables are approved.
+Students rate 15 substances on two 0–10 scales on their phones. The instructor view shows the live count, controls reset and CSV export, and steps through six projector screens that reveal class averages, evidence-informed estimates, and Hawaiʻi drug law.
 
 - **Student page:** `index.html`
 - **Instructor page:** `instructor.html` (not linked from the student page; every action checks the passcode server-side)
 - **Backend:** `apps-script/Code.gs`, deployed as a Google Apps Script web app bound to a private Google Sheet
-- **Editable data:** `data/substances.json` (names, spoke order), `data/reference.json` (expert scores and provenance), `data/legal.json` (access labels, sources, and verification date)
+- **Editable data:** `data/substances.json` (student labels and descriptions, chart labels, fixed survey order) and `data/benchmark.json` (locked harm estimates, Hawaiʻi law scores and tags, footnotes). The chart spoke order is computed from the benchmark: highest harm to the user first, ties in survey order.
+- **Reference only (not loaded by the app):** `data/reference.json` (published panel scores) and `data/legal.json` (legal sources and notes)
 
 The instructor passcode is stored only in the Apps Script project's Script Properties. It is not in this repository.
 
@@ -26,15 +27,15 @@ If you change `Code.gs` later: **Deploy → Manage deployments → pencil icon �
 
 ## How it behaves
 
-- Each device gets its own random substance order, kept (with its answers) through Back, refresh, and a dropped connection.
-- Each slider starts empty, so a tap is always a real choice, including 0. "I don't know enough to rate this" covers the whole substance; skipped ratings are left out of that substance's averages, and the number who rated it is reported.
+- Every student sees the same fixed order. Answers are kept through Back, refresh, and a dropped connection.
+- Each slider starts empty, so a tap is always a real choice, including 0. All 30 ratings are required; the backend rejects a submission with any rating missing.
 - Each submission carries a one-time ID. A retry after a weak connection is counted once.
 - **Reset** (type RESET to confirm) moves current responses to the Archive tab and starts a new session. Any device that submitted in a rehearsal can submit again in the new session.
 - CSV export downloads the current session's raw ratings, one row per student.
 
 ## Testing
 
-`test/server.js` runs `Code.gs` in Node against in-memory fakes of the Google services. `test/e2e.py` drives the real pages in headless Chromium: 18 students on phone-size screens, rehearsal → reset → rejoin, a dropped reply with a retry, refresh mid-activity, explicit zeros, skips, export, and passcode checks.
+`test/server.js` runs `Code.gs` in Node against in-memory fakes of the Google services. `test/e2e.py` drives the real pages in headless Chromium: 18 students on phone-size screens, rehearsal → reset → rejoin, a dropped reply with a retry, refresh mid-activity, explicit zeros, required ratings, export, passcode checks, and the instructor screens (spoke order, perception gaps, locked values). `test/reveal_shots.py` screenshots all six screens at 1920×1080 and 1280×720 and checks for clipping and overlap.
 
 ```
 python3 test/e2e.py

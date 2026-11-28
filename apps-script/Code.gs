@@ -132,7 +132,6 @@ function validateSubmission_(b) {
   SUBSTANCE_IDS.forEach(function (id) {
     var r = b.ratings[id];
     if (!r || typeof r !== 'object') throw err_('invalid', 'A substance is missing: ' + id);
-    if (r.skip === true) return;
     [r.u, r.o].forEach(function (v) {
       if (typeof v !== 'number' || v % 1 !== 0 || v < 0 || v > 10) {
         throw err_('invalid', 'Ratings must be whole numbers from 0 to 10 (' + id + ').');

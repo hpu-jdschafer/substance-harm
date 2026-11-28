@@ -1,5 +1,7 @@
 /* PH3020 · Which substances do the most harm? · Instructor view
-   Steps: Collecting → Class harm web → Compare → Challenge → Connect.
+   Step 0: collecting (live count, CSV export, reset).
+   Steps 1–6: projector reveal, drawn on a fixed 1920×1080 stage that scales to the screen.
+   Every value is joined by substance id, never by label or array position.
    Every backend action is checked against the passcode by Apps Script.
    The passcode is kept only in this browser tab's sessionStorage. */
 (function () {
@@ -10,13 +12,25 @@
   var app = document.getElementById('app');
   var SVGNS = 'http://www.w3.org/2000/svg';
 
-  var STEPS = ['Collecting', 'Class harm web', 'Compare', 'Challenge', 'Connect'];
-  var DIMS = {
-    user: { label: 'Harm to the user', refKey: 'harmToUsers' },
-    others: { label: 'Harm to others and society', refKey: 'harmToOthers' }
-  };
-  var ui = { step: 0, dim: 'user', view: 'web' };
-  var data = null;          // { subs, byId, spoke, ref, legal }
+  var BLUE = '#1C5FC4', GREEN = '#23873F', PURPLE = '#7A4CA8';
+
+  var SCREENS = [
+    null,
+    { title: 'Our class: <em>harm to the user</em>', bar: 'navy', series: [['class', 'user']], panel: 'classOnly', dim: 'user',
+      prompt: ['What stands out?', 'Which substances did we rate highest? Lowest? Why?'] },
+    { title: 'Harm to the user: <em>our class vs. the evidence</em>', bar: 'navy', series: [['class', 'user'], ['est', 'user']], panel: 'gap', dim: 'user', foot: true },
+    { title: 'Our class: <em>harm to society</em>', bar: 'green', series: [['class', 'society']], panel: 'classOnly', dim: 'society',
+      prompt: ['What changes when we consider harm to society rather than harm to the user?'] },
+    { title: 'Harm to society: <em>our class vs. the evidence</em>', bar: 'green', series: [['class', 'society'], ['est', 'society']], panel: 'gap', dim: 'society', foot: true },
+    { title: 'Comparing harm to the user <em>and harm to society</em>', bar: 'navy', series: [['est', 'user'], ['est', 'society']], panel: 'both', foot: true,
+      prompt: ['Are the substances that cause the most harm to users also the ones that cause the most harm to society?'] },
+    { title: 'Harm vs. <em>Hawaiʻi drug law</em>', bar: 'navy', series: [['est', 'user'], ['est', 'society']], panel: 'law', policy: true, foot: true,
+      prompt: ['If our drug laws were based solely on harm, would they look the way they do today?'] }
+  ];
+  var LAST = SCREENS.length - 1;
+
+  var ui = { step: 0, prev: 0 };
+  var data = null;          // { byId, survey, spokes, bench }
   var results = null;       // from Apps Script 'results'
   var count = 0, sessionId = '', lastUpdate = null, pollTimer = null;
 
@@ -27,7 +41,11 @@
     });
   }
   function t(s) { return esc(s).replace(/ (\S+)$/, '&nbsp;$1'); }   // no orphaned last word
-  function fmt(v) { return v === null || v === undefined ? '—' : (Math.round(v * 10) / 10).toFixed(1); }
+  function signed(v) {
+    var r = Math.round(v * 10) / 10;
+    if (r === 0) return '0.0';
+    return (r > 0 ? '+' : '−') + Math.abs(r).toFixed(1);
+  }
   function pass() { try { return sessionStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; } }
   function setPass(p) { try { if (p) sessionStorage.setItem(PASS_KEY, p); else sessionStorage.removeItem(PASS_KEY); } catch (e) {} }
 
@@ -47,42 +65,44 @@
   function loadData() {
     if (data) return Promise.resolve(data);
     var get = function (f) { return fetch('data/' + f + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }); };
-    return Promise.all([get('substances.json'), get('reference.json'), get('legal.json')]).then(function (a) {
+    return Promise.all([get('substances.json'), get('benchmark.json')]).then(function (a) {
       var byId = {};
       a[0].substances.forEach(function (s) { byId[s.id] = s; });
-      data = { byId: byId, spoke: a[0].spokeOrder, ref: a[1], legal: a[2] };
+      var survey = a[0].surveyOrder.slice();
+      var bench = a[1];
+      survey.forEach(function (id) {
+        if (!bench.values[id]) throw new Error('No benchmark for ' + id);
+      });
+      // Spokes: clockwise from 12 o'clock, highest evidence-informed harm to the user first.
+      // Ties keep the student survey order.
+      var spokes = survey.slice().sort(function (x, y) {
+        var d = bench.values[y].user - bench.values[x].user;
+        return d !== 0 ? d : survey.indexOf(x) - survey.indexOf(y);
+      });
+      data = { byId: byId, survey: survey, spokes: spokes, bench: bench };
       return data;
     });
   }
 
   /* ---------- Numbers ---------- */
   function classVal(id, dim) {
-    var r = results && results.substances[id];
-    return r && r.n > 0 ? r[dim] : null;
+    var r = results && results.substances && results.substances[id];
+    if (!r || !r.n) return null;
+    var v = dim === 'user' ? r.user : r.others;
+    return typeof v === 'number' ? v : null;
   }
-  function refRaw(id, dim) {
-    var r = data.ref.substances[id];
-    return r ? r[DIMS[dim].refKey] : null;
+  function estVal(id, dim) { return data.bench.values[id][dim]; }
+  function gap(id, dim) {
+    var c = classVal(id, dim);
+    return c === null ? null : c - estVal(id, dim);
   }
-  // Relative scaling for comparison: within a dimension, each series is divided by its own
-  // highest value among substances that have BOTH class and reference data, then times 10.
-  function relative(dim) {
-    var overlap = data.spoke.filter(function (id) { return classVal(id, dim) !== null && refRaw(id, dim) !== null; });
-    var cMax = Math.max.apply(null, overlap.map(function (id) { return classVal(id, dim); }).concat([0]));
-    var rMax = Math.max.apply(null, overlap.map(function (id) { return refRaw(id, dim); }).concat([0]));
-    var cls = {}, ref = {};
-    data.spoke.forEach(function (id) {
-      var c = classVal(id, dim), r = refRaw(id, dim);
-      cls[id] = c === null || cMax === 0 ? null : c / cMax * 10;
-      ref[id] = r === null || rMax === 0 ? null : r / rMax * 10;
+  // One symmetric range for both perception-gap charts, wide enough for every gap.
+  function gapRange() {
+    var m = 0;
+    data.spokes.forEach(function (id) {
+      ['user', 'society'].forEach(function (d) { var g = gap(id, d); if (g !== null) m = Math.max(m, Math.abs(g)); });
     });
-    return { cls: cls, ref: ref, overlap: overlap };
-  }
-  function nNote(id) {
-    var r = results && results.substances[id];
-    if (!r) return '';
-    if (r.n === 0) return 'no ratings';
-    return r.n < results.count ? 'n = ' + r.n : '';
+    return Math.max(2, Math.ceil(m));
   }
 
   /* ---------- SVG helpers ---------- */
@@ -93,264 +113,231 @@
     return e;
   }
 
-  // series: [{ values: {id: number|null}, kind: 'class'|'ref' }]
-  function radar(series, labelFor) {
-    var W = 1100, H = 840, cx = 550, cy = 430, R = 300;
-    var ids = data.spoke, n = ids.length;
-    var maxV = 10;
-    series.forEach(function (s) { ids.forEach(function (id) { if (s.values[id] !== null && s.values[id] > maxV) maxV = Math.ceil(s.values[id]); }); });
-    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'radar', role: 'img' });
-    var ang = function (i) { return -Math.PI / 2 + i * 2 * Math.PI / n; };
-    var pt = function (i, v) { var r = R * v / maxV; return [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))]; };
+  function labelLines(label) {
+    var i = label.indexOf(' (');
+    if (i > 0) return [{ t: label.slice(0, i), cls: 'lab' }, { t: label.slice(i + 1), cls: 'lab-sub' }];
+    if (label.length > 13 && label.indexOf(' ') > 0 && label.indexOf('/') === -1) {
+      var j = label.indexOf(' ');
+      return [{ t: label.slice(0, j), cls: 'lab' }, { t: label.slice(j + 1), cls: 'lab' }];
+    }
+    return [{ t: label, cls: 'lab' }];
+  }
 
+  // Fixed geometry: the chart never moves, rotates, or rescales between screens.
+  var G = { W: 1100, H: 930, cx: 556, cy: 440, R: 305 };
+  var LINE_H = { lab: 31, 'lab-sub': 27, tag: 24 };
+
+  function radar(scr, fresh) {
+    var ids = data.spokes, n = ids.length, cx = G.cx, cy = G.cy, R = G.R;
+    var svg = el('svg', { viewBox: '0 0 ' + G.W + ' ' + G.H, class: 'radar', role: 'img', 'aria-label': 'Radar chart of 15 substances' });
+    var ang = function (i) { return -Math.PI / 2 + i * 2 * Math.PI / n; };
+    var pt = function (i, v) { var r = R * v / 10; return [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))]; };
+
+    // Hawaiʻi law: one wedge per substance (categories, so no slanted edges between neighbors)
+    if (scr.policy) {
+      var g = el('g', { class: 'policy' + (fresh ? ' fresh' : '') });
+      var hw = Math.PI / n;
+      ids.forEach(function (id, i) {
+        var r = R * data.bench.values[id].law / 10, a0 = ang(i) - hw, a1 = ang(i) + hw;
+        var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0), x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        g.appendChild(el('path', { d: 'M' + cx + ',' + cy + 'L' + x0 + ',' + y0 + 'A' + r + ',' + r + ' 0 0 1 ' + x1 + ',' + y1 + 'Z', class: 'sector' }));
+        g.appendChild(el('path', { d: 'M' + x0 + ',' + y0 + 'A' + r + ',' + r + ' 0 0 1 ' + x1 + ',' + y1, class: 'sector-edge' }));
+        g.appendChild(el('line', { x1: cx, y1: cy, x2: x0, y2: y0, class: 'sector-side' }));
+      });
+      svg.appendChild(g);
+    }
+
+    // Grid
     [2, 4, 6, 8, 10].forEach(function (ring) {
-      var pts = ids.map(function (_, i) { return pt(i, ring).join(','); }).join(' ');
-      svg.appendChild(el('polygon', { points: pts, class: 'ring' + (ring === 10 ? ' outer' : '') }));
-      var p = pt(0, ring);
-      svg.appendChild(el('text', { x: p[0] + 8, y: p[1] + 5, class: 'ring-label' }, String(ring)));
+      svg.appendChild(el('circle', { cx: cx, cy: cy, r: R * ring / 10, class: 'ring' + (ring === 10 ? ' outer' : '') }));
     });
     ids.forEach(function (_, i) { var p = pt(i, 10); svg.appendChild(el('line', { x1: cx, y1: cy, x2: p[0], y2: p[1], class: 'spoke' })); });
+    // Scale numbers sit between the first two spokes, where no data line runs close to them
+    var ta = -Math.PI / 2 + Math.PI / n;
+    [2, 4, 6, 8, 10].forEach(function (ring) {
+      var r = R * ring / 10;
+      svg.appendChild(el('text', { x: cx + r * Math.cos(ta) + 6, y: cy + r * Math.sin(ta) + 7, class: 'ring-label' }, String(ring)));
+    });
 
-    series.forEach(function (s) {
-      var vals = ids.map(function (id) { return s.values[id]; });
-      var full = vals.every(function (v) { return v !== null; });
-      if (full) {
-        var d = vals.map(function (v, i) { return (i ? 'L' : 'M') + pt(i, v).join(','); }).join('') + 'Z';
-        svg.appendChild(el('path', { d: d, class: 'series ' + s.kind }));
-      } else {
-        // Gaps: draw only between neighbors that both have values (wrapping around).
-        for (var i = 0; i < n; i++) {
-          var j = (i + 1) % n;
-          if (vals[i] !== null && vals[j] !== null) {
-            var a = pt(i, vals[i]), b = pt(j, vals[j]);
-            svg.appendChild(el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'series-line ' + s.kind }));
-          }
-        }
+    // Data series
+    var both = scr.series.length === 2 && scr.series[0][0] === 'est' && scr.series[1][0] === 'est';
+    scr.series.forEach(function (s, k) {
+      var kind = s[0], dim = s[1];
+      var isNew = fresh && isNewSeries(kind, dim);
+      var g = el('g', { class: 'series ' + kind + ' ' + dim + (isNew ? ' fresh' : '') });
+      var vals = ids.map(function (id) { return kind === 'est' ? estVal(id, dim) : classVal(id, dim); });
+      for (var i = 0; i < n; i++) {
+        var j = (i + 1) % n;
+        if (vals[i] === null || vals[j] === null) continue;
+        var a = pt(i, vals[i]), b = pt(j, vals[j]);
+        g.appendChild(el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'seg' }));
       }
       vals.forEach(function (v, i) {
         if (v === null) return;
         var p = pt(i, v);
-        if (s.kind === 'ref') svg.appendChild(el('rect', { x: p[0] - 8, y: p[1] - 8, width: 16, height: 16, class: 'marker ref' }));
-        else svg.appendChild(el('circle', { cx: p[0], cy: p[1], r: 8.5, class: 'marker class' }));
-      });
-    });
-
-    ids.forEach(function (id, i) {
-      var a = ang(i), lr = R + 34 + (Math.sin(ang(i)) > 0.9 ? 22 : 0);   // drop the two bottom labels a little
-      var x = cx + lr * Math.cos(a), y = cy + lr * Math.sin(a);
-      var c = Math.cos(a), s = Math.sin(a);
-      var anchor = c > 0.12 ? 'start' : c < -0.12 ? 'end' : 'middle';
-      var lab = labelFor(id);
-      var lines = [lab.text].concat(lab.sub ? [lab.sub] : []);
-      var y0 = y + (s > 0.5 ? 14 : s < -0.5 ? -8 - (lines.length - 1) * 24 : 8 - (lines.length - 1) * 12);
-      var g = el('text', { x: x, y: y0, 'text-anchor': anchor, class: 'axis-label' });
-      lines.forEach(function (ln, k) {
-        var ts = el('tspan', { x: x, dy: k ? 24 : 0, class: k ? 'axis-sub' : '' }, ln);
-        g.appendChild(ts);
+        // Where both harm lines meet at one value, the inner green marker keeps the blue one visible.
+        var r = kind === 'class' ? 11 : (both ? (k === 0 ? 12 : 8) : 10);
+        g.appendChild(el('circle', { cx: p[0], cy: p[1], r: r, class: 'mk' }));
       });
       svg.appendChild(g);
+    });
+
+    // Labels: space for the law tag is reserved on every screen, so names never move.
+    ids.forEach(function (id, i) {
+      var a = ang(i), c = Math.cos(a), s = Math.sin(a);
+      var lr = R + 26 + (s > 0.9 ? 14 : 0) + (i === 0 ? 4 : 0);
+      var x = cx + lr * c, y = cy + lr * s;
+      var anchor = c > 0.15 ? 'start' : c < -0.15 ? 'end' : 'middle';
+      var lines = labelLines(data.byId[id].chartLabel);
+      var tags = data.bench.values[id].lawTag || [];
+      var all = lines.concat(tags.map(function (tg) { return { t: tg, cls: 'tag' }; }));
+      var h = all.reduce(function (sum, l) { return sum + LINE_H[l.cls]; }, 0);
+      // Labels near the top or bottom stack away from the chart; all others center on their spoke.
+      var top = s > 0.85 ? y + 6 : (s < -0.85 ? y - h - 2 : y - h / 2);
+      var yy = top;
+      all.forEach(function (l) {
+        yy += LINE_H[l.cls];
+        var show = l.cls !== 'tag' || scr.policy;
+        if (!show) return;
+        svg.appendChild(el('text', { x: x, y: yy - 6, 'text-anchor': anchor, 'data-id': id, class: l.cls + (l.cls === 'tag' && fresh ? ' fresh' : '') }, l.t));
+      });
     });
     return svg;
   }
 
-  /* ---------- Frame ---------- */
-  function frame(inner) {
-    var tabs = STEPS.map(function (s, i) {
-      return '<button class="step' + (i === ui.step ? ' on' : '') + '" data-step="' + i + '"' + (i === ui.step ? ' aria-current="step"' : '') + '>' +
-        '<span class="num">' + (i + 1) + '</span>' + esc(s) + '</button>';
-    }).join('');
-    app.innerHTML =
-      '<nav class="steps" aria-label="Activity steps">' + tabs +
-        '<span class="spacer"></span>' +
-        '<button class="iconbtn" data-act="prev" aria-label="Previous step">←</button>' +
-        '<button class="iconbtn" data-act="next" aria-label="Next step">→</button>' +
-      '</nav>' + inner;
-    Array.prototype.forEach.call(app.querySelectorAll('.step'), function (b) {
-      b.onclick = function () { go(Number(b.getAttribute('data-step'))); };
+  // Which series are new on this screen compared with the previous one (for the fade-in)
+  function isNewSeries(kind, dim) {
+    var prev = SCREENS[ui.prev];
+    if (!prev || ui.prev !== ui.step - 1) return false;
+    return !prev.series.some(function (s) { return s[0] === kind && s[1] === dim; });
+  }
+
+  /* ---------- Panel pieces ---------- */
+  function keyHTML(kind, color, label) {
+    var sw = kind === 'class'
+      ? '<svg width="76" height="28" aria-hidden="true"><line x1="4" y1="14" x2="72" y2="14" stroke="' + color + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 11"/><circle cx="38" cy="14" r="9" fill="#fff" stroke="' + color + '" stroke-width="4"/></svg>'
+      : '<svg width="76" height="28" aria-hidden="true"><line x1="4" y1="14" x2="72" y2="14" stroke="' + color + '" stroke-width="5"/><circle cx="38" cy="14" r="9" fill="' + color + '"/></svg>';
+    return '<div class="key">' + sw + '<span>' + esc(label) + '</span></div>';
+  }
+  function wedgeSwatch(v) {
+    var r = 8 + 30 * v / 10;   // radius grows with restrictiveness
+    var x1 = 4 + r * Math.sin(Math.PI / 4), y1 = 40 - r * Math.cos(Math.PI / 4);
+    return '<svg width="48" height="44" aria-hidden="true"><path d="M4,40 L4,' + (40 - r) + ' A' + r + ',' + r + ' 0 0 1 ' + (4 + r) + ',40 Z" fill="' + PURPLE + '" fill-opacity="0.2" stroke="' + PURPLE + '" stroke-width="2.5"/></svg>';
+  }
+
+  function gapBars(dim, fresh) {
+    var color = dim === 'user' ? BLUE : GREEN;
+    var range = gapRange();
+    var rows = data.spokes.filter(function (id) { return gap(id, dim) !== null; })
+      .sort(function (a, b) { return gap(a, dim) - gap(b, dim) || data.survey.indexOf(a) - data.survey.indexOf(b); });
+    var W = 790, labelW = 360, plotL = labelW + 14, plotR = W - 8, mid = (plotL + plotR) / 2, half = (plotR - plotL) / 2 - 58;
+    var top = 44, rowH = 40, H = top + rows.length * rowH + 46;
+    var o = ['<svg class="gap" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Perception gap by substance">'];
+    o.push('<text x="' + (mid - 14) + '" y="24" text-anchor="end" class="dir">Rated lower</text>');
+    o.push('<text x="' + (mid + 14) + '" y="24" class="dir">Rated higher</text>');
+    rows.forEach(function (id, j) {
+      var g = gap(id, dim), y = top + j * rowH + rowH / 2;
+      var w = Math.abs(g) / range * half, x = g >= 0 ? mid : mid - w;
+      o.push('<text x="' + labelW + '" y="' + (y + 8) + '" text-anchor="end" class="blab">' + esc(data.byId[id].chartLabel) + '</text>');
+      o.push('<rect x="' + x.toFixed(1) + '" y="' + (y - 13) + '" width="' + Math.max(w, 2).toFixed(1) + '" height="26" rx="4" fill="' + color + '"/>');
+      var tx = g >= 0 ? mid + w + 10 : mid - w - 10;
+      o.push('<text x="' + tx.toFixed(1) + '" y="' + (y + 8) + '" text-anchor="' + (g >= 0 ? 'start' : 'end') + '" class="bval">' + signed(g) + '</text>');
     });
+    var axisY = top + rows.length * rowH + 4;
+    o.push('<line x1="' + mid + '" y1="' + (top - 8) + '" x2="' + mid + '" y2="' + axisY + '" class="zero"/>');
+    [-range, -range / 2, 0, range / 2, range].forEach(function (v) {
+      var x = mid + v / range * half;
+      o.push('<text x="' + x.toFixed(1) + '" y="' + (axisY + 26) + '" text-anchor="middle" class="tick">' + (v === 0 ? '0' : (v > 0 ? '+' : '−') + String(Math.abs(v))) + '</text>');
+    });
+    o.push('</svg>');
+    return '<div class="gapbox' + (fresh ? ' fresh' : '') + '"><h2>Perception gap</h2><p class="gsub">Class average − evidence-informed estimate</p>' + o.join('') + '</div>';
+  }
+
+  function promptHTML(p) {
+    if (!p) return '';
+    return '<div class="prompt">' + (p.length > 1 ? '<h2>' + t(p[0]) + '</h2><p>' + t(p[1]) + '</p>' : '<p class="solo">' + t(p[0]) + '</p>') + '</div>';
+  }
+
+  function panelHTML(scr, fresh) {
+    var color = scr.dim === 'society' ? GREEN : BLUE;
+    var n = results ? results.count : 0;
+    var countLine = '<p class="count-note">' + n + (n === 1 ? ' response' : ' responses') + '</p>';
+    if (scr.panel === 'classOnly') {
+      return '<div class="keys">' + keyHTML('class', color, 'Our class average') + '</div>' +
+        '<p class="scale-note">0 = No harm · 10 = Extremely harmful</p>' + countLine + promptHTML(scr.prompt);
+    }
+    if (scr.panel === 'gap') {
+      return '<div class="keys">' + keyHTML('class', color, 'Our class average') + keyHTML('est', color, 'Evidence-informed estimate') + '</div>' +
+        gapBars(scr.dim, fresh);
+    }
+    var keys = '<div class="keys">' + keyHTML('est', BLUE, 'Harm to the user') + keyHTML('est', GREEN, 'Harm to society') + '</div>';
+    if (scr.panel === 'both') {
+      return keys + '<p class="scale-note">' + t('Evidence-informed estimates. Each harm scale is relative, with the most harmful substance at or near 10.') + '</p>' + promptHTML(scr.prompt);
+    }
+    var tiers = data.bench.lawTiers.map(function (tr) {
+      return '<div class="tier">' + wedgeSwatch(tr.value) + '<span>' + t(tr.label) + '</span></div>';
+    }).join('');
+    return keys +
+      '<div class="law' + (fresh ? ' fresh' : '') + '"><h2>Hawaiʻi drug law</h2><p class="law-sub">Relative legal restrictiveness</p>' + tiers +
+      '<p class="law-note">' + t(data.bench.lawNote) + '</p></div>' + promptHTML(scr.prompt);
+  }
+
+  /* ---------- Stage ---------- */
+  function renderStage() {
+    var scr = SCREENS[ui.step];
+    var fresh = ui.prev === ui.step - 1;
+    var foot = scr.foot ? t(data.bench.footnote) : '';
+    app.innerHTML =
+      '<div class="stage-wrap"><div class="stage" id="stage">' +
+        '<header class="sbar ' + scr.bar + '"><h1>' + scr.title + '</h1></header>' +
+        '<div class="chart" id="chart"></div>' +
+        '<aside class="panel">' + panelHTML(scr, fresh) + '</aside>' +
+        '<footer class="sfoot"><p class="fn">' + foot + '</p>' +
+          '<nav class="snav" aria-label="Reveal steps">' +
+            '<button data-act="home" title="Back to responses">Responses</button>' +
+            '<button data-act="prev" aria-label="Previous screen">‹</button>' +
+            '<span>' + ui.step + ' of ' + LAST + '</span>' +
+            '<button data-act="next" aria-label="Next screen"' + (ui.step === LAST ? ' disabled' : '') + '>›</button>' +
+          '</nav></footer>' +
+      '</div></div>';
+    document.getElementById('chart').appendChild(radar(scr, fresh));
+    app.querySelector('[data-act=home]').onclick = function () { go(0); };
     app.querySelector('[data-act=prev]').onclick = function () { go(ui.step - 1); };
     app.querySelector('[data-act=next]').onclick = function () { go(ui.step + 1); };
+    fitStage();
   }
+  function fitStage() {
+    var st = document.getElementById('stage');
+    if (!st) return;
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    st.style.transform = 'translate(' + ((window.innerWidth - 1920 * s) / 2) + 'px,' + ((window.innerHeight - 1080 * s) / 2) + 'px) scale(' + s + ')';
+  }
+  window.addEventListener('resize', fitStage);
 
-  function toggles() {
-    var dim = Object.keys(DIMS).map(function (k) {
-      return '<button class="seg' + (ui.dim === k ? ' on' : '') + '" data-dim="' + k + '" aria-pressed="' + (ui.dim === k) + '">' + esc(DIMS[k].label) + '</button>';
-    }).join('');
-    return '<div class="segs" role="group" aria-label="Harm dimension">' + dim + '</div>';
-  }
-  function bindToggles() {
-    Array.prototype.forEach.call(app.querySelectorAll('[data-dim]'), function (b) {
-      b.onclick = function () { ui.dim = b.getAttribute('data-dim'); render(); };
-    });
-    Array.prototype.forEach.call(app.querySelectorAll('[data-view]'), function (b) {
-      b.onclick = function () { ui.view = b.getAttribute('data-view'); render(); };
-    });
-    var rf = app.querySelector('[data-act=refresh]');
-    if (rf) rf.onclick = function () { rf.disabled = true; rf.textContent = 'Updating…'; fetchResults().then(render, render); };
-  }
-  function footer() {
-    return '<p class="meta">' + count + (count === 1 ? ' response' : ' responses') +
-      (lastUpdate ? ' · updated ' + lastUpdate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '') +
-      ' · <button class="linkbtn" data-act="refresh">Update results</button></p>';
-  }
-
-  /* ---------- Steps ---------- */
-  function renderCollect() {
-    var studentUrl = location.href.replace(/instructor\.html.*$/, '');
-    frame(
-      '<section class="collect">' +
-        '<div class="count" id="count" aria-live="polite">' + count + '</div>' +
-        '<div class="count-label" id="count-label">' + (count === 1 ? 'response received' : 'responses received') + '</div>' +
-        '<p class="join">Join at <strong>' + esc(studentUrl.replace(/^https?:\/\//, '')) + '</strong></p>' +
-        '<div class="toolbar">' +
-          '<button class="btn secondary" data-act="export">Download CSV</button>' +
-          '<button class="btn secondary" data-act="reset">Reset responses…</button>' +
-          '<button class="btn secondary" data-act="lock">Lock</button>' +
-        '</div>' +
-        '<p class="status-line" id="status"></p>' +
-      '</section>');
-    app.querySelector('[data-act=export]').onclick = exportCsv;
-    app.querySelector('[data-act=reset]').onclick = confirmReset;
-    app.querySelector('[data-act=lock]').onclick = function () { setPass(''); login(); };
-    paintCount();
-  }
-
-  function renderWeb() {
-    var dim = ui.dim;
-    var views = '<div class="segs small" role="group" aria-label="Chart type">' +
-      ['web', 'bars'].map(function (v) { return '<button class="seg' + (ui.view === v ? ' on' : '') + '" data-view="' + v + '" aria-pressed="' + (ui.view === v) + '">' + (v === 'web' ? 'Web' : 'Ranked bars') + '</button>'; }).join('') + '</div>';
-    var chart;
-    if (ui.view === 'web') {
-      var vals = {}; data.spoke.forEach(function (id) { vals[id] = classVal(id, dim); });
-      chart = '<div class="chart" id="chart"></div>';
-      frame(head('Class results', 'Our class harm web', DIMS[dim].label + ': class averages on the 0–10 scale') +
-        '<div class="split"><div class="chart-col">' + chart + '</div><aside class="side">' + toggles() + views +
-        '<div class="legend"><div><span class="key class"></span>Our class (average)</div></div>' +
-        '<p class="note">' + t('Where fewer than everyone rated a substance, the number who did is shown under its name.') + '</p>' + footer() + '</aside></div>');
-      document.getElementById('chart').appendChild(radar([{ values: vals, kind: 'class' }], function (id) {
-        return { text: data.byId[id].short, sub: nNote(id) };
-      }));
-    } else {
-      var ids = data.spoke.slice().sort(function (a, b) {
-        var va = classVal(a, dim), vb = classVal(b, dim);
-        if (va === null) return 1; if (vb === null) return -1; return vb - va;
-      });
-      var rows = ids.map(function (id) {
-        var v = classVal(id, dim);
-        var note = nNote(id);
-        return '<div class="brow"><div class="bname">' + esc(data.byId[id].short) + (note ? '<span class="bsub">' + esc(note) + '</span>' : '') + '</div>' +
-          '<div class="btrack">' + (v === null ? '<span class="bnone">No ratings</span>' : '<div class="bfill class" style="width:' + (v * 10) + '%"></div>') + '</div>' +
-          '<div class="bval">' + fmt(v) + '</div></div>';
-      }).join('');
-      frame(head('Class results', 'Our class harm web', DIMS[dim].label + ': class averages, highest to lowest') +
-        '<div class="split"><div class="chart-col"><div class="bars">' + rows + '<div class="bscale"><span>0</span><span>5</span><span>10</span></div></div></div>' +
-        '<aside class="side">' + toggles() + views + footer() + '</aside></div>');
-    }
-    bindToggles();
-  }
-
-  function renderCompare() {
-    var dim = ui.dim, rel = relative(dim);
-    frame(head('Evidence', 'Our ratings vs. a research-informed assessment of harm', DIMS[dim].label + ': relative pattern') +
-      '<div class="split"><div class="chart-col"><div class="chart" id="chart"></div></div><aside class="side">' + toggles() +
-      '<div class="legend">' +
-        '<div><span class="key class"></span>Our class</div>' +
-        '<div><span class="key ref"></span>' + esc(data.ref.legendLabel) + '</div>' +
-      '</div>' +
-      '<p class="note">' + t('10 marks the highest-rated substance in each group for this comparison.') + '</p>' +
-      '<p class="note">' + t('Based on published expert assessments. A dash means ' + data.ref.missingNote.toLowerCase() + '.') + '</p>' +
-      footer() + '</aside></div>');
-    document.getElementById('chart').appendChild(radar([
-      { values: rel.ref, kind: 'ref' },
-      { values: rel.cls, kind: 'class' }
-    ], function (id) {
-      var r = data.ref.substances[id];
-      var sub = !r ? '— no published score' : (r.proxyLabel ? r.proxyLabel.toLowerCase() : '');
-      return { text: data.byId[id].short, sub: sub };
-    }));
-    bindToggles();
-  }
-
-  function renderChallenge() {
-    var dim = ui.dim, rel = relative(dim);
-    var ids = data.spoke.slice().sort(function (a, b) {
-      var ra = rel.ref[a], rb = rel.ref[b];
-      if (ra === null && rb === null) return (rel.cls[b] || 0) - (rel.cls[a] || 0);
-      if (ra === null) return 1; if (rb === null) return -1; return rb - ra;
-    });
-    var rows = ids.map(function (id) {
-      var r = data.ref.substances[id], L = data.legal.substances[id];
-      var c = rel.cls[id], f = rel.ref[id];
-      return '<div class="prow">' +
-        '<div class="pname">' + esc(data.byId[id].short) + (r && r.proxyLabel ? '<span class="bsub">' + esc(r.proxyLabel.toLowerCase()) + '</span>' : '') + '</div>' +
-        '<div class="pbars">' +
-          '<div class="ptrack">' + (f === null ? '<span class="bnone">— no published score</span>' : '<div class="bfill ref" style="width:' + Math.min(f, 10) * 10 + '%"></div>') + '</div>' +
-          '<div class="ptrack thin">' + (c === null ? '' : '<div class="bfill class" style="width:' + Math.min(c, 10) * 10 + '%"></div>') + '</div>' +
-        '</div>' +
-        '<div class="paccess">' + L.access.map(function (a) { return '<span>' + t(a) + '</span>'; }).join('') + '</div>' +
-      '</div>';
-    }).join('');
-    var verified = new Date(data.legal.verified + 'T12:00:00');
-    frame(head('Policy', data.legal.prompt, DIMS[dim].label + ', sorted by the expert panel’s assessment') +
-      '<div class="split"><div class="chart-col">' +
-        '<div class="phead"><span></span><span><i class="key ref"></i>' + esc(data.ref.legendLabel) + ' <i class="key class bar"></i>Our class</span><span>Access in Hawaiʻi today</span></div>' +
-        '<div class="plist">' + rows + '</div></div>' +
-      '<aside class="side">' + toggles() +
-        '<p class="note">' + t('Bars show the relative pattern: 10 marks the highest-rated substance in each group.') + '</p>' +
-        '<p class="note">Legal status verified ' + verified.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '.</p>' +
-        '<button class="btn secondary block" data-act="details">Federal and medical details</button>' + footer() +
-      '</aside></div>');
-    app.querySelector('[data-act=details]').onclick = showDetails;
-    bindToggles();
-  }
-
-  function renderConnect() {
-    frame('<section class="connect"><p class="eyebrow">Discussion</p><h1>' +
-      t('What harm was the policy meant to prevent, what harm might it create, and who bears that harm?') + '</h1></section>');
-  }
-
-  function head(eyebrow, title, sub) {
-    return '<header class="rhead"><p class="eyebrow">' + esc(eyebrow) + '</p><h1>' + t(title) + '</h1><p class="sub">' + t(sub) + '</p></header>';
-  }
-
-  function showDetails() {
-    var rows = data.spoke.map(function (id) {
-      var L = data.legal.substances[id];
-      return '<tr><th scope="row">' + esc(data.byId[id].short) + '</th><td>' + esc(L.federal) + '</td><td>' + esc(L.medical) + '</td><td>' + esc(L.hawaii) +
-        (L.pending.length ? '<div class="pending-note"><b>Pending:</b> ' + L.pending.map(esc).join('<br>') + '</div>' : '') + '</td><td>' +
-        L.sources.map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>'; }).join('<br>') + '</td></tr>';
-    }).join('');
-    var wrap = document.createElement('div');
-    wrap.className = 'modal-backdrop';
-    wrap.innerHTML = '<div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="dh">' +
-      '<div class="modal-top"><h2 id="dh">Federal scheduling, medical use, and Hawaiʻi law</h2><button class="btn secondary" data-act="close">Close</button></div>' +
-      '<div class="table-wrap"><table class="details"><thead><tr><th>Substance</th><th>Federal</th><th>Medical use</th><th>Hawaiʻi</th><th>Sources</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
-    document.body.appendChild(wrap);
-    var close = function () { wrap.remove(); document.removeEventListener('keydown', onKey, true); };
-    var onKey = function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-    document.addEventListener('keydown', onKey, true);
-    wrap.querySelector('[data-act=close]').onclick = close;
-    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+  function renderEmpty() {
+    app.innerHTML = '<section class="collect"><h1 class="empty-title">No responses yet</h1>' +
+      '<p class="join">Class results appear here once students submit.</p>' +
+      '<div class="toolbar"><button class="btn secondary" data-act="home">Back to responses</button></div></section>';
+    app.querySelector('[data-act=home]').onclick = function () { go(0); };
   }
 
   /* ---------- Navigation and data ---------- */
   function render() {
+    document.body.classList.toggle('staged', ui.step > 0);
     if (ui.step === 0) return renderCollect();
-    if (!results || results.count === 0) {
-      frame(head('Class results', 'No responses yet', 'Results appear here once students submit.') + footer());
-      bindToggles();
-      return;
-    }
-    [renderCollect, renderWeb, renderCompare, renderChallenge, renderConnect][ui.step]();
+    if (!results || !results.count) return renderEmpty();
+    renderStage();
   }
   function go(step) {
-    if (step < 0 || step >= STEPS.length) return;
-    ui.step = step;
+    if (step < 0 || step > LAST) return;
+    ui.prev = ui.step; ui.step = step;
     if (step === 0) { startPolling(); render(); return; }
     stopPolling();
-    if (step === 4) { render(); return; }
-    var need = !results || results.count !== count || step === 1;
-    (need ? fetchResults() : Promise.resolve()).then(render, function (err) { alert('Could not load results: ' + err.message); render(); });
+    var need = !results || ui.prev === 0;
+    (need ? fetchResults() : Promise.resolve()).then(render, function (err) {
+      if (err.code === 'bad_passcode' || err.code === 'locked') { setPass(''); login(err.message); return; }
+      alert('Could not load results: ' + err.message); ui.step = 0; render();
+    });
   }
   function fetchResults() {
     return call('results').then(function (j) {
@@ -365,6 +352,28 @@
   });
 
   /* ---------- Collecting: count, export, reset ---------- */
+  function renderCollect() {
+    var studentUrl = location.href.replace(/instructor\.html.*$/, '');
+    app.innerHTML =
+      '<section class="collect">' +
+        '<div class="count" id="count" aria-live="polite">' + count + '</div>' +
+        '<div class="count-label" id="count-label">' + (count === 1 ? 'response received' : 'responses received') + '</div>' +
+        '<p class="join">Join at <strong>' + esc(studentUrl.replace(/^https?:\/\//, '')) + '</strong></p>' +
+        '<div class="toolbar">' +
+          '<button class="btn" data-act="reveal">Show class results</button>' +
+          '<button class="btn secondary" data-act="export">Download CSV</button>' +
+          '<button class="btn secondary" data-act="reset">Reset responses…</button>' +
+          '<button class="btn secondary" data-act="lock">Lock</button>' +
+        '</div>' +
+        '<p class="status-line" id="status"></p>' +
+        '<p class="status-line">Use the arrow keys or a presentation clicker to move through the six results screens.</p>' +
+      '</section>';
+    app.querySelector('[data-act=reveal]').onclick = function () { go(1); };
+    app.querySelector('[data-act=export]').onclick = exportCsv;
+    app.querySelector('[data-act=reset]').onclick = confirmReset;
+    app.querySelector('[data-act=lock]').onclick = function () { setPass(''); login(); };
+    paintCount();
+  }
   function paintCount() {
     var c = document.getElementById('count');
     if (!c) return;
@@ -375,6 +384,7 @@
   }
   function refreshCount() {
     return call('status').then(function (j) {
+      if (j.sessionId !== sessionId) results = null;
       count = j.count; sessionId = j.sessionId; lastUpdate = new Date(); paintCount();
     }).catch(function (err) {
       if (err.code === 'bad_passcode' || err.code === 'locked') { setPass(''); login(err.message); return; }
@@ -430,6 +440,7 @@
   /* ---------- Login ---------- */
   function login(message) {
     stopPolling();
+    document.body.classList.remove('staged');
     app.innerHTML =
       '<section class="card login">' +
         '<p class="eyebrow">Instructor</p>' +
@@ -454,7 +465,7 @@
   }
   function start() {
     return Promise.all([call('verify'), loadData()]).then(function (a) {
-      sessionId = a[0].sessionId; ui.step = 0; startPolling(); render();
+      sessionId = a[0].sessionId; ui.step = 0; ui.prev = 0; startPolling(); render();
     });
   }
 

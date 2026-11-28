@@ -1,97 +1,112 @@
 {
-  "note": "Substance IDs must match SUBSTANCE_IDS in apps-script/Code.gs. 'name' is what students see; 'short' labels the instructor charts. spokeOrder is the fixed order on every instructor screen.",
+  "note": "IDs must match SUBSTANCE_IDS in apps-script/Code.gs. Every value is joined by id, never by label or position. 'name' and 'description' are what students see; 'chartLabel' labels the instructor charts. surveyOrder is the fixed order every student sees; the instructor spoke order is computed from data/benchmark.json.",
+  "surveyOrder": [
+    "alcohol",
+    "vapes",
+    "cigarettes",
+    "pouches",
+    "cocaine",
+    "heroin_fentanyl",
+    "methamphetamine",
+    "mdma",
+    "psilocybin",
+    "lsd",
+    "cannabis_smoked",
+    "thc_edibles",
+    "kratom",
+    "benzodiazepines",
+    "anabolic_steroids"
+  ],
   "substances": [
-    {
-      "id": "cigarettes",
-      "name": "Cigarettes (nicotine)",
-      "short": "Cigarettes"
-    },
-    {
-      "id": "vapes",
-      "name": "Vapes (nicotine)",
-      "short": "Vapes"
-    },
-    {
-      "id": "pouches",
-      "name": "Pouches (nicotine)",
-      "short": "Nicotine pouches"
-    },
     {
       "id": "alcohol",
       "name": "Alcohol",
-      "short": "Alcohol"
+      "description": "Beer, wine, and liquor",
+      "chartLabel": "Alcohol"
     },
     {
-      "id": "cannabis_smoked",
-      "name": "Smoked cannabis",
-      "short": "Smoked cannabis"
+      "id": "vapes",
+      "name": "Nicotine vapes",
+      "description": "Electronic cigarettes (e-cigarettes)",
+      "chartLabel": "Nicotine vapes"
     },
     {
-      "id": "thc_edibles",
-      "name": "THC edibles",
-      "short": "THC edibles"
+      "id": "cigarettes",
+      "name": "Nicotine cigarettes",
+      "description": "Smoking cigarettes, loose tobacco",
+      "chartLabel": "Nicotine cigarettes"
     },
     {
-      "id": "benzodiazepines",
-      "name": "Benzodiazepines",
-      "short": "Benzodiazepines"
+      "id": "pouches",
+      "name": "Nicotine pouches",
+      "description": "Oral nicotine pouches, e.g., ZYN",
+      "chartLabel": "Nicotine pouches"
     },
     {
       "id": "cocaine",
       "name": "Cocaine",
-      "short": "Cocaine"
+      "description": "Snorting powdered cocaine",
+      "chartLabel": "Cocaine"
     },
     {
       "id": "heroin_fentanyl",
       "name": "Heroin/fentanyl",
-      "short": "Heroin/fentanyl"
+      "description": "Illicit opioids, misuse of prescription opioids",
+      "chartLabel": "Heroin/fentanyl"
     },
     {
       "id": "methamphetamine",
       "name": "Methamphetamine",
-      "short": "Methamphetamine"
+      "description": "Meth, crystal meth, ice",
+      "chartLabel": "Methamphetamine"
     },
     {
       "id": "mdma",
-      "name": "MDMA (ecstasy)",
-      "short": "MDMA"
+      "name": "MDMA/ecstasy",
+      "description": "Pills, powder, disco biscuits",
+      "chartLabel": "MDMA/ecstasy"
     },
     {
       "id": "psilocybin",
-      "name": "Psilocybin (magic mushrooms)",
-      "short": "Psilocybin"
+      "name": "Psilocybin",
+      "description": "Magic mushrooms, shrooms",
+      "chartLabel": "Psilocybin (magic mushrooms)"
     },
     {
       "id": "lsd",
-      "name": "LSD (acid)",
-      "short": "LSD"
+      "name": "LSD",
+      "description": "Acid (tabs, drops)",
+      "chartLabel": "LSD (acid)"
+    },
+    {
+      "id": "cannabis_smoked",
+      "name": "Cannabis (smoked)",
+      "description": "Marijuana plant (joints, bowls, bong rips)",
+      "chartLabel": "Cannabis (smoked plant)"
+    },
+    {
+      "id": "thc_edibles",
+      "name": "Cannabis edibles",
+      "description": "THC-infused foods, e.g., gummies",
+      "chartLabel": "Cannabis edibles"
     },
     {
       "id": "kratom",
       "name": "Kratom",
-      "short": "Kratom"
+      "description": "Plant-based substance sold as powders, capsules, or teas",
+      "chartLabel": "Kratom"
+    },
+    {
+      "id": "benzodiazepines",
+      "name": "Benzodiazepines",
+      "description": "Xanax, Valium, etc.",
+      "chartLabel": "Benzodiazepines (Xanax, Valium)"
     },
     {
       "id": "anabolic_steroids",
       "name": "Anabolic steroids",
-      "short": "Anabolic steroids"
+      "description": "Performance-enhancing drugs used in bodybuilding and sports (doping)",
+      "chartLabel": "Anabolic steroids"
     }
-  ],
-  "spokeOrder": [
-    "alcohol",
-    "mdma",
-    "pouches",
-    "heroin_fentanyl",
-    "psilocybin",
-    "kratom",
-    "benzodiazepines",
-    "thc_edibles",
-    "methamphetamine",
-    "vapes",
-    "lsd",
-    "cannabis_smoked",
-    "anabolic_steroids",
-    "cigarettes",
-    "cocaine"
   ]
 }
