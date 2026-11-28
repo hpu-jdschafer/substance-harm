@@ -1,0 +1,29 @@
+{
+  "status": "Locked November 28, 2026 (instructor decision)",
+  "footnote": "Harm: average of three AI-generated estimates (ChatGPT, Claude, Grok) informed by published expert panels, rounded to 0.5. Illustrative, not a validated index.",
+  "lawNote": "Law: what Hawaiʻi law says for an adult with a personal amount, not how often it is enforced.",
+  "lawTiers": {
+    "1": "Legal, no age limit",
+    "2": "Legal, 21+",
+    "4": "Medical card; otherwise a $130 fine",
+    "6": "Prescription or card; otherwise a misdemeanor",
+    "10": "Felony"
+  },
+  "values": {
+    "heroin_fentanyl":   { "user": 10.0, "society": 8.5,  "law": 10 },
+    "methamphetamine":   { "user": 9.0,  "society": 8.5,  "law": 10 },
+    "alcohol":           { "user": 8.0,  "society": 10.0, "law": 2 },
+    "cocaine":           { "user": 7.0,  "society": 6.0,  "law": 10 },
+    "cigarettes":        { "user": 6.0,  "society": 8.0,  "law": 2 },
+    "benzodiazepines":   { "user": 4.5,  "society": 2.5,  "law": 6 },
+    "anabolic_steroids": { "user": 3.0,  "society": 1.5,  "law": 6 },
+    "cannabis_smoked":   { "user": 3.0,  "society": 4.5,  "law": 4 },
+    "vapes":             { "user": 3.0,  "society": 3.0,  "law": 2 },
+    "kratom":            { "user": 2.5,  "society": 1.5,  "law": 1 },
+    "mdma":              { "user": 2.5,  "society": 1.5,  "law": 10 },
+    "thc_edibles":       { "user": 2.5,  "society": 4.0,  "law": 6 },
+    "pouches":           { "user": 1.5,  "society": 1.0,  "law": 2 },
+    "lsd":               { "user": 1.0,  "society": 0.5,  "law": 10 },
+    "psilocybin":        { "user": 1.0,  "society": 0.5,  "law": 10 }
+  }
+}
