@@ -1,0 +1,145 @@
+{
+  "status": "PENDING APPROVAL (corrected Nov 27, 2026)",
+  "legendLabel": "UK expert panel, 2010",
+  "title": "Research-informed assessment of harm",
+  "subtitle": "Based on published expert assessments",
+  "missingNote": "No comparable published score",
+  "source": "Nutt DJ, King LA, Phillips LD. Drug harms in the UK: a multicriteria decision analysis. Lancet. 2010;376:1558-65. doi:10.1016/S0140-6736(10)61462-6",
+  "units": "Weighted part scores from the paper (harm to users max weight 46, harm to others max weight 54, overall 0-100). The overlay rescales each series within each dimension so its highest value among substances with both class and reference data = 10.",
+  "provenanceCodes": {
+    "text": "Stated in the paper's text",
+    "derived": "Arithmetic on two printed values (overall minus the printed part score)",
+    "figure": "Reconstructed from the paper's per-criterion figure; checked against the printed overall score",
+    "label": "Printed as a bar label in the paper's Figure 2"
+  },
+  "talkingPoints": {
+    "methamphetamine": "The 2010 UK panel scored meth's harm to others near zero (meth was rare in the UK then; most harm-to-others criteria reflect how widely a drug is used). A 2024 U.S. panel (Broman et al., Harm Reduction Journal, 2026) ranked meth second overall (84 of 100), and an Australian panel (Bonomo et al., 2019) put crystal meth second only to alcohol for harm to others."
+  },
+  "substances": {
+    "alcohol": {
+      "match": "direct",
+      "proxyLabel": null,
+      "sourceCategory": "Alcohol",
+      "harmToUsers": 26,
+      "harmToUsersProvenance": "derived",
+      "harmToOthers": 46,
+      "harmToOthersProvenance": "text",
+      "overall": 72,
+      "overallProvenance": "text"
+    },
+    "heroin_fentanyl": {
+      "match": "proxy",
+      "proxyLabel": "Heroin-based",
+      "sourceCategory": "Heroin",
+      "harmToUsers": 34,
+      "harmToUsersProvenance": "text",
+      "harmToOthers": 21,
+      "harmToOthersProvenance": "text",
+      "overall": 55,
+      "overallProvenance": "text"
+    },
+    "methamphetamine": {
+      "match": "direct",
+      "proxyLabel": null,
+      "sourceCategory": "Metamfetamine",
+      "harmToUsers": 32,
+      "harmToUsersProvenance": "text",
+      "harmToOthers": 1,
+      "harmToOthersProvenance": "derived",
+      "overall": 33,
+      "overallProvenance": "label"
+    },
+    "cigarettes": {
+      "match": "proxy",
+      "proxyLabel": "Tobacco-based",
+      "sourceCategory": "Tobacco",
+      "harmToUsers": 17.1,
+      "harmToUsersProvenance": "figure",
+      "harmToOthers": 9.1,
+      "harmToOthersProvenance": "figure",
+      "overall": 26,
+      "overallProvenance": "label"
+    },
+    "cannabis_smoked": {
+      "match": "proxy",
+      "proxyLabel": "Cannabis-based",
+      "sourceCategory": "Cannabis",
+      "harmToUsers": 11.5,
+      "harmToUsersProvenance": "figure",
+      "harmToOthers": 8.3,
+      "harmToOthersProvenance": "figure",
+      "overall": 20,
+      "overallProvenance": "label"
+    },
+    "benzodiazepines": {
+      "match": "direct",
+      "proxyLabel": null,
+      "sourceCategory": "Benzodiazepines",
+      "harmToUsers": 12.7,
+      "harmToUsersProvenance": "figure",
+      "harmToOthers": 2.8,
+      "harmToOthersProvenance": "figure",
+      "overall": 15,
+      "overallProvenance": "label"
+    },
+    "cocaine": {
+      "match": "direct",
+      "proxyLabel": null,
+      "sourceCategory": "Cocaine (powder; crack was scored separately)",
+      "harmToUsers": 19.4,
+      "harmToUsersProvenance": "figure",
+      "harmToOthers": 7.8,
+      "harmToOthersProvenance": "figure",
+      "overall": 27,
+      "overallProvenance": "label"
+    },
+    "mdma": {
+      "match": "direct",
+      "proxyLabel": null,
+      "sourceCategory": "Ecstasy",
+      "harmToUsers": 8.4,
+      "harmToUsersProvenance": "figure",
+      "harmToOthers": 0.5,
+      "harmToOthersProvenance": "figure",
+      "overall": 9,
+      "overallProvenance": "label"
+    },
+    "psilocybin": {
+      "match": "direct",
+      "proxyLabel": null,
+      "sourceCategory": "Mushrooms",
+      "harmToUsers": 5.6,
+      "harmToUsersProvenance": "figure",
+      "harmToOthers": 0.0,
+      "harmToOthersProvenance": "figure",
+      "overall": 6,
+      "overallProvenance": "label"
+    },
+    "lsd": {
+      "match": "direct",
+      "proxyLabel": null,
+      "sourceCategory": "LSD",
+      "harmToUsers": 6.8,
+      "harmToUsersProvenance": "figure",
+      "harmToOthers": 0.1,
+      "harmToOthersProvenance": "figure",
+      "overall": 7,
+      "overallProvenance": "label"
+    },
+    "anabolic_steroids": {
+      "match": "direct",
+      "proxyLabel": null,
+      "sourceCategory": "Anabolic steroids",
+      "harmToUsers": 8.3,
+      "harmToUsersProvenance": "figure",
+      "harmToOthers": 1.2,
+      "harmToOthersProvenance": "figure",
+      "overall": 10,
+      "overallProvenance": "label"
+    },
+    "vapes": null,
+    "pouches": null,
+    "thc_edibles": null,
+    "kratom": null
+  }
+}

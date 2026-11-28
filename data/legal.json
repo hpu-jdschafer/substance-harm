@@ -1,0 +1,314 @@
+{
+  "status": "PENDING APPROVAL",
+  "verified": "2026-11-27",
+  "recheckBeforeClass": [
+    "kratom",
+    "cannabis_smoked",
+    "thc_edibles",
+    "psilocybin",
+    "vapes"
+  ],
+  "prompt": "If harm alone determined our drug laws, would they look the same?",
+  "substances": {
+    "cigarettes": {
+      "access": [
+        "Legal, 21+"
+      ],
+      "federal": "Not a controlled substance (excluded by the CSA); FDA-regulated tobacco product; federal minimum sale age 21",
+      "medical": "None",
+      "hawaii": "Same as federal",
+      "pending": [],
+      "sources": [
+        {
+          "title": "21 U.S.C. 802(6): CSA excludes tobacco",
+          "url": "https://www.law.cornell.edu/uscode/text/21/802"
+        },
+        {
+          "title": "21 U.S.C. 387f(d)(5): minimum age 21",
+          "url": "https://www.law.cornell.edu/uscode/text/21/387f"
+        }
+      ]
+    },
+    "vapes": {
+      "access": [
+        "Legal, 21+"
+      ],
+      "federal": "Not a controlled substance; FDA-regulated tobacco product; only FDA-authorized products may be legally marketed; minimum age 21",
+      "medical": "None",
+      "hawaii": "Legal, 21+. Act 189 and Act 190 (2026) took effect July 1, 2026; their sales restrictions start later (see pending).",
+      "pending": [
+        "Disposable vapes: sale banned beginning January 1, 2027 (Act 189)",
+        "Products not in the Attorney General's directory: sale banned beginning January 1, 2027, or when the directory is published, whichever is later (Act 190); manufacturers had to certify by October 1, 2026"
+      ],
+      "sources": [
+        {
+          "title": "21 U.S.C. 387j: premarket authorization",
+          "url": "https://www.law.cornell.edu/uscode/text/21/387j"
+        },
+        {
+          "title": "21 U.S.C. 387f(d)(5): minimum age 21",
+          "url": "https://www.law.cornell.edu/uscode/text/21/387f"
+        },
+        {
+          "title": "Act 189 (SB 2175 CD1)",
+          "url": "https://www.capitol.hawaii.gov/sessions/session2026/bills/SB2175_CD1_.htm"
+        },
+        {
+          "title": "Act 190 (HB 1573), as signed",
+          "url": "https://data.capitol.hawaii.gov/sessions/session2026/bills/GM1292_.pdf"
+        }
+      ]
+    },
+    "pouches": {
+      "access": [
+        "Legal, 21+"
+      ],
+      "federal": "Not a controlled substance; FDA-regulated tobacco product; 20 ZYN products authorized January 16, 2025 (modified-risk orders June 30, 2026); minimum age 21",
+      "medical": "None (not a nicotine-replacement medicine)",
+      "hawaii": "Same as federal",
+      "pending": [],
+      "sources": [
+        {
+          "title": "FDA: ZYN marketing authorization",
+          "url": "https://www.fda.gov/news-events/press-announcements/fda-authorizes-marketing-20-zyn-nicotine-pouch-products-after-extensive-scientific-review"
+        },
+        {
+          "title": "21 U.S.C. 387f(d)(5): minimum age 21",
+          "url": "https://www.law.cornell.edu/uscode/text/21/387f"
+        }
+      ]
+    },
+    "alcohol": {
+      "access": [
+        "Legal, 21+"
+      ],
+      "federal": "Not a controlled substance (excluded by the CSA); minimum drinking age 21 set by states under federal highway-funding law",
+      "medical": "None",
+      "hawaii": "Same as federal",
+      "pending": [],
+      "sources": [
+        {
+          "title": "21 U.S.C. 802(6): CSA excludes alcohol",
+          "url": "https://www.law.cornell.edu/uscode/text/21/802"
+        },
+        {
+          "title": "23 U.S.C. 158: national minimum drinking age",
+          "url": "https://www.law.cornell.edu/uscode/text/23/158"
+        }
+      ]
+    },
+    "cannabis_smoked": {
+      "access": [
+        "Medical patients only",
+        "3 grams or less: $130 fine, not a crime"
+      ],
+      "federal": "Schedule I, except marijuana under a state medical license or in FDA-approved drugs, which has been Schedule III since April 28, 2026",
+      "medical": "Yes, through state medical programs",
+      "hawaii": "Medical use legal since 2000; no legal adult (recreational) use; 3 grams or less is a civil violation ($130)",
+      "pending": [
+        "DEA hearing on moving all marijuana to Schedule III: briefing done, no decision or date"
+      ],
+      "sources": [
+        {
+          "title": "91 FR 22714: April 2026 rescheduling order",
+          "url": "https://www.federalregister.gov/documents/2026/04/28/2026-08176/schedules-of-controlled-substances-rescheduling-of-food-and-drug-administration-approved-products"
+        },
+        {
+          "title": "DEA: marijuana rescheduling actions",
+          "url": "https://www.dea.gov/marijuana-rescheduling-regulatory-actions"
+        },
+        {
+          "title": "HRS 712-1249: 3 grams or less is a violation",
+          "url": "https://data.capitol.hawaii.gov/hrscurrent/Vol14_Ch0701-0853/HRS0712/HRS_0712-1249.htm"
+        }
+      ]
+    },
+    "thc_edibles": {
+      "access": [
+        "Dispensary edibles: medical patients only",
+        "Hemp gummies: 21+, 1 mg THC max each"
+      ],
+      "federal": "Marijuana edibles: same as cannabis. Hemp-derived edibles fall outside the CSA only if they meet the federal hemp definition, and FDA says THC can't legally be added to food or sold as a dietary supplement. Products with cannabinoids the plant can't make naturally lost hemp status November 12, 2026.",
+      "medical": "Yes (state dispensaries may make limited edible types)",
+      "hawaii": "Hemp gummies limited to 1 mg THC each and 5 mg per container, 21+; DOH began enforcement in July 2026 (a federal lawsuit is pending)",
+      "pending": [
+        "Federal total-THC standard and 0.4 mg-per-container cap for hemp products: enacted, take effect December 11, 2026"
+      ],
+      "sources": [
+        {
+          "title": "7 U.S.C. 1639o: hemp definition",
+          "url": "https://www.law.cornell.edu/uscode/text/7/1639o"
+        },
+        {
+          "title": "CRS: hemp definition and the delay to December 11, 2026",
+          "url": "https://www.congress.gov/crs-product/LSB11496"
+        },
+        {
+          "title": "FDA: THC in food and dietary supplements",
+          "url": "https://www.fda.gov/news-events/public-health-focus/fda-regulation-cannabis-and-cannabis-derived-products-including-cannabidiol-cbd"
+        },
+        {
+          "title": "Hawaiʻi DOH: hemp product rules (HAR 11-37)",
+          "url": "https://health.hawaii.gov/hempprogram/?p=507"
+        },
+        {
+          "title": "HAR 11-850-76: dispensary edibles",
+          "url": "https://www.law.cornell.edu/regulations/hawaii/Haw-Code-R-SS-11-850-76"
+        }
+      ]
+    },
+    "benzodiazepines": {
+      "access": [
+        "Prescription only"
+      ],
+      "federal": "Schedule IV",
+      "medical": "Yes (anxiety, seizures, alcohol withdrawal, others)",
+      "hawaii": "Same as federal",
+      "pending": [],
+      "sources": [
+        {
+          "title": "21 CFR 1308.14: Schedule IV",
+          "url": "https://www.ecfr.gov/current/title-21/section-1308.14"
+        }
+      ]
+    },
+    "cocaine": {
+      "access": [
+        "Illegal; rare medical use"
+      ],
+      "federal": "Schedule II",
+      "medical": "Limited (FDA-approved nasal anesthetic for procedures)",
+      "hawaii": "Same as federal",
+      "pending": [],
+      "sources": [
+        {
+          "title": "21 CFR 1308.12: Schedule II",
+          "url": "https://www.ecfr.gov/current/title-21/section-1308.12"
+        }
+      ]
+    },
+    "heroin_fentanyl": {
+      "access": [
+        "Heroin: illegal",
+        "Fentanyl: prescription only; illicit fentanyl illegal"
+      ],
+      "federal": "Heroin: Schedule I. Fentanyl: Schedule II. Illicit fentanyl-related analogs: Schedule I.",
+      "medical": "Heroin: none. Fentanyl: yes (severe pain, anesthesia).",
+      "hawaii": "Same as federal",
+      "pending": [],
+      "sources": [
+        {
+          "title": "21 CFR 1308.11: Schedule I",
+          "url": "https://www.ecfr.gov/current/title-21/section-1308.11"
+        },
+        {
+          "title": "21 CFR 1308.12: Schedule II",
+          "url": "https://www.ecfr.gov/current/title-21/section-1308.12"
+        }
+      ]
+    },
+    "methamphetamine": {
+      "access": [
+        "Illegal; rare prescription use"
+      ],
+      "federal": "Schedule II",
+      "medical": "Limited (FDA-approved for ADHD; rarely prescribed)",
+      "hawaii": "Same as federal",
+      "pending": [],
+      "sources": [
+        {
+          "title": "21 CFR 1308.12: Schedule II",
+          "url": "https://www.ecfr.gov/current/title-21/section-1308.12"
+        }
+      ]
+    },
+    "mdma": {
+      "access": [
+        "Illegal"
+      ],
+      "federal": "Schedule I",
+      "medical": "None (FDA declined MDMA-assisted therapy in 2024)",
+      "hawaii": "Same as federal",
+      "pending": [],
+      "sources": [
+        {
+          "title": "21 CFR 1308.11: Schedule I",
+          "url": "https://www.ecfr.gov/current/title-21/section-1308.11"
+        }
+      ]
+    },
+    "psilocybin": {
+      "access": [
+        "Illegal"
+      ],
+      "federal": "Schedule I",
+      "medical": "None approved",
+      "hawaii": "Same as federal",
+      "pending": [
+        "FDA reviewing an application for a psilocybin drug (submitted November 9, 2026); not approved"
+      ],
+      "sources": [
+        {
+          "title": "21 CFR 1308.11: Schedule I",
+          "url": "https://www.ecfr.gov/current/title-21/section-1308.11"
+        }
+      ]
+    },
+    "lsd": {
+      "access": [
+        "Illegal"
+      ],
+      "federal": "Schedule I",
+      "medical": "None",
+      "hawaii": "Same as federal",
+      "pending": [],
+      "sources": [
+        {
+          "title": "21 CFR 1308.11: Schedule I",
+          "url": "https://www.ecfr.gov/current/title-21/section-1308.11"
+        }
+      ]
+    },
+    "kratom": {
+      "access": [
+        "Kratom leaf: legal, no age limit",
+        "Concentrated 7-OH: illegal"
+      ],
+      "federal": "Kratom leaf: not controlled. Three 7-OH-related compounds (MP, MGM-15, MGM-16): Schedule I since August 26, 2026 (temporary order).",
+      "medical": "None",
+      "hawaii": "Emergency order effective September 22, 2026 placed 7-OH above a set threshold, MP, MGM-15, and MGM-16 in Hawaiʻi Schedule I; lapses unless the 2027 Legislature enacts it. Leaf below the threshold is legal, with no age limit.",
+      "pending": [
+        "Federal: DEA notice of intent to place 7-OH above a threshold in Schedule I; order may publish any day on or after November 13, 2026 (not published as of the verification date)"
+      ],
+      "sources": [
+        {
+          "title": "91 FR 54948: temporary order for MP, MGM-15, MGM-16",
+          "url": "https://www.govinfo.gov/content/pkg/FR-2026-08-26/html/2026-17429.htm"
+        },
+        {
+          "title": "91 FR 65370: notice of intent for 7-OH (pending)",
+          "url": "https://www.federalregister.gov/documents/2026/10/14/2026-20943/schedules-of-controlled-substances-temporary-placement-of-7--hydroxymitragynine-and-mitragynine"
+        },
+        {
+          "title": "Hawaiʻi DLE emergency scheduling order (Sept 22, 2026)",
+          "url": "https://law.hawaii.gov/wp-content/uploads/2026/09/2026-Emergency-Controlled-Substance-Scheduling-Action.pdf"
+        }
+      ]
+    },
+    "anabolic_steroids": {
+      "access": [
+        "Prescription only"
+      ],
+      "federal": "Schedule III",
+      "medical": "Yes (e.g., testosterone for low hormone levels)",
+      "hawaii": "Same as federal",
+      "pending": [],
+      "sources": [
+        {
+          "title": "21 CFR 1308.13: Schedule III",
+          "url": "https://www.ecfr.gov/current/title-21/section-1308.13"
+        }
+      ]
+    }
+  }
+}

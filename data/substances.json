@@ -1,0 +1,82 @@
+{
+  "note": "Substance IDs must match SUBSTANCE_IDS in apps-script/Code.gs. Names are what students see. spokeOrder is the fixed order on every instructor screen.",
+  "substances": [
+    {
+      "id": "cigarettes",
+      "name": "Cigarettes (nicotine)"
+    },
+    {
+      "id": "vapes",
+      "name": "Vapes (nicotine)"
+    },
+    {
+      "id": "pouches",
+      "name": "Pouches (nicotine)"
+    },
+    {
+      "id": "alcohol",
+      "name": "Alcohol"
+    },
+    {
+      "id": "cannabis_smoked",
+      "name": "Smoked cannabis"
+    },
+    {
+      "id": "thc_edibles",
+      "name": "THC edibles"
+    },
+    {
+      "id": "benzodiazepines",
+      "name": "Benzodiazepines"
+    },
+    {
+      "id": "cocaine",
+      "name": "Cocaine"
+    },
+    {
+      "id": "heroin_fentanyl",
+      "name": "Heroin/fentanyl"
+    },
+    {
+      "id": "methamphetamine",
+      "name": "Methamphetamine"
+    },
+    {
+      "id": "mdma",
+      "name": "MDMA (ecstasy)"
+    },
+    {
+      "id": "psilocybin",
+      "name": "Psilocybin (magic mushrooms)"
+    },
+    {
+      "id": "lsd",
+      "name": "LSD (acid)"
+    },
+    {
+      "id": "kratom",
+      "name": "Kratom"
+    },
+    {
+      "id": "anabolic_steroids",
+      "name": "Anabolic steroids"
+    }
+  ],
+  "spokeOrder": [
+    "alcohol",
+    "mdma",
+    "pouches",
+    "heroin_fentanyl",
+    "psilocybin",
+    "kratom",
+    "benzodiazepines",
+    "thc_edibles",
+    "methamphetamine",
+    "vapes",
+    "lsd",
+    "cannabis_smoked",
+    "anabolic_steroids",
+    "cigarettes",
+    "cocaine"
+  ]
+}

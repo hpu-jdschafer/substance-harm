@@ -1,0 +1,23 @@
+/* Instructor view: built to read from the back of a classroom */
+body.instructor { font-size: 20px; }
+.top-inner.wide, main.wide { max-width: 1200px; }
+main.wide { padding: 36px 32px 48px; }
+.login { max-width: 520px; }
+.field {
+  width: 100%; min-height: 52px; padding: 12px 14px; font-size: 18px;
+  border: 2px solid var(--panel-3); border-radius: 12px; color: var(--ink);
+}
+.field:focus { border-color: var(--teal); outline: none; }
+.collect { text-align: center; padding: 40px 0 24px; }
+.collect .count { font-size: clamp(120px, 22vw, 240px); font-weight: 800; color: var(--navy); line-height: 1; font-variant-numeric: tabular-nums; }
+.collect .count-label { font-size: 32px; color: var(--slate); margin-top: 8px; }
+.collect .join { font-size: 26px; margin-top: 28px; color: var(--ink); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 36px; }
+.toolbar .btn { font-size: 17px; }
+.status-line { text-align: center; font-size: 15px; color: var(--slate); margin-top: 18px; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0, 40, 86, .5); display: grid; place-items: center; z-index: 20; padding: 20px; }
+.modal { background: #fff; border-radius: 16px; padding: 28px; max-width: 520px; width: 100%; }
+.modal h2 { margin: 0 0 12px; color: var(--navy); }
+.modal .row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
+.btn.danger { background: var(--error); border-color: var(--error); }
+.pending { margin: 40px auto 0; max-width: 760px; font-size: 16px; color: var(--slate); text-align: center; }
