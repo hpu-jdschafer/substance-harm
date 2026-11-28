@@ -1,65 +1,80 @@
 {
-  "note": "Substance IDs must match SUBSTANCE_IDS in apps-script/Code.gs. Names are what students see. spokeOrder is the fixed order on every instructor screen.",
+  "note": "Substance IDs must match SUBSTANCE_IDS in apps-script/Code.gs. 'name' is what students see; 'short' labels the instructor charts. spokeOrder is the fixed order on every instructor screen.",
   "substances": [
     {
       "id": "cigarettes",
-      "name": "Cigarettes (nicotine)"
+      "name": "Cigarettes (nicotine)",
+      "short": "Cigarettes"
     },
     {
       "id": "vapes",
-      "name": "Vapes (nicotine)"
+      "name": "Vapes (nicotine)",
+      "short": "Vapes"
     },
     {
       "id": "pouches",
-      "name": "Pouches (nicotine)"
+      "name": "Pouches (nicotine)",
+      "short": "Nicotine pouches"
     },
     {
       "id": "alcohol",
-      "name": "Alcohol"
+      "name": "Alcohol",
+      "short": "Alcohol"
     },
     {
       "id": "cannabis_smoked",
-      "name": "Smoked cannabis"
+      "name": "Smoked cannabis",
+      "short": "Smoked cannabis"
     },
     {
       "id": "thc_edibles",
-      "name": "THC edibles"
+      "name": "THC edibles",
+      "short": "THC edibles"
     },
     {
       "id": "benzodiazepines",
-      "name": "Benzodiazepines"
+      "name": "Benzodiazepines",
+      "short": "Benzodiazepines"
     },
     {
       "id": "cocaine",
-      "name": "Cocaine"
+      "name": "Cocaine",
+      "short": "Cocaine"
     },
     {
       "id": "heroin_fentanyl",
-      "name": "Heroin/fentanyl"
+      "name": "Heroin/fentanyl",
+      "short": "Heroin/fentanyl"
     },
     {
       "id": "methamphetamine",
-      "name": "Methamphetamine"
+      "name": "Methamphetamine",
+      "short": "Methamphetamine"
     },
     {
       "id": "mdma",
-      "name": "MDMA (ecstasy)"
+      "name": "MDMA (ecstasy)",
+      "short": "MDMA"
     },
     {
       "id": "psilocybin",
-      "name": "Psilocybin (magic mushrooms)"
+      "name": "Psilocybin (magic mushrooms)",
+      "short": "Psilocybin"
     },
     {
       "id": "lsd",
-      "name": "LSD (acid)"
+      "name": "LSD (acid)",
+      "short": "LSD"
     },
     {
       "id": "kratom",
-      "name": "Kratom"
+      "name": "Kratom",
+      "short": "Kratom"
     },
     {
       "id": "anabolic_steroids",
-      "name": "Anabolic steroids"
+      "name": "Anabolic steroids",
+      "short": "Anabolic steroids"
     }
   ],
   "spokeOrder": [
