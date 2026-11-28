@@ -40,3 +40,5 @@ If you change `Code.gs` later: **Deploy → Manage deployments → pencil icon �
 ```
 python3 test/e2e.py
 ```
+
+If you change any file in `assets/`, also change the `?v=` number on its `<link>` or `<script>` line in `index.html` and `instructor.html`, so phones and the classroom computer load the new version instead of a cached one.

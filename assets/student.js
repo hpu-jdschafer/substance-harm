@@ -395,7 +395,7 @@
 
   function init() {
     show('<section class="card"><p class="muted">Connecting…</p></section>');
-    var subsP = ORDER.length ? Promise.resolve() : fetch('data/substances.json', { cache: 'no-cache' })
+    var subsP = ORDER.length ? Promise.resolve() : fetch('data/substances.json?v=20261128b', { cache: 'no-cache' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         d.substances.forEach(function (s) { NAME[s.id] = s.name; DESC[s.id] = s.description; });
