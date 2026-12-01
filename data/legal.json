@@ -1,6 +1,6 @@
 {
   "status": "Corrected November 27, 2026",
-  "verified": "2026-11-28",
+  "verified": "2026-12-01",
   "recheckBeforeClass": [
     "kratom",
     "cannabis_smoked",
@@ -106,7 +106,7 @@
       "medical": "Yes, through state medical programs",
       "hawaii": "Medical use legal since 2000; no legal adult (recreational) use; 3 grams or less is a civil violation ($130)",
       "pending": [
-        "DEA hearing on moving all marijuana to Schedule III: briefing done, no decision or date"
+        "DEA hearing on moving all marijuana to Schedule III: stayed by the DEA's chief administrative law judge on September 29, 2026; no decision or date. The April 2026 order moving state-licensed medical marijuana to Schedule III stays in effect: the D.C. Circuit denied a stay on September 9, 2026, and the challenge is still pending."
       ],
       "sources": [
         {
@@ -132,7 +132,8 @@
       "medical": "Yes (state dispensaries may make limited edible types)",
       "hawaii": "Hemp gummies limited to 1 mg THC each and 5 mg per container, 21+; DOH began enforcement in July 2026 (a federal lawsuit is pending)",
       "pending": [
-        "Federal total-THC standard and 0.4 mg-per-container cap for hemp products: enacted, take effect December 11, 2026"
+        "Federal total-THC standard and 0.4 mg-per-container cap for hemp products: take effect December 11, 2026, the same day current federal funding runs out; Congress could delay it again in the next funding bill, but no delay had passed as of December 1, 2026.",
+        "Hawaiʻi: the federal lawsuit challenging the state's hemp rules is still pending; the rules remain in force."
       ],
       "sources": [
         {
@@ -245,7 +246,7 @@
       "medical": "None approved",
       "hawaii": "Same as federal",
       "pending": [
-        "FDA reviewing an application for a psilocybin drug (submitted November 9, 2026); not approved"
+        "FDA reviewing Compass Pathways' application for a psilocybin drug (submitted November 9, 2026, with a 1–2 month priority review target); not approved as of December 1, 2026. Even if approved, psilocybin itself would stay Schedule I until DEA and state rescheduling."
       ],
       "sources": [
         {
@@ -278,7 +279,7 @@
       "medical": "None",
       "hawaii": "Emergency order effective September 22, 2026 placed 7-OH above a set threshold, MP, MGM-15, and MGM-16 in Hawaiʻi Schedule I; lapses unless the 2027 Legislature enacts it. Leaf below the threshold is legal, with no age limit.",
       "pending": [
-        "Federal: DEA withdrew its July 2026 notice and on October 14, 2026 issued new notices of intent to temporarily place 7-OH and mitragynine pseudoindoxyl above a revised threshold, and MGM-15 and MGM-16, in Schedule I; the new 7-OH order had not been published as of November 28, 2026. The August 26, 2026 temporary order for MP, MGM-15, and MGM-16 remains in effect until replaced."
+        "Federal: DEA withdrew its July 2026 notice and on October 14, 2026 issued new notices of intent to temporarily place 7-OH and mitragynine pseudoindoxyl above a revised threshold, and MGM-15 and MGM-16, in Schedule I; the new 7-OH order had not been published as of December 1, 2026. The August 26, 2026 temporary order for MP, MGM-15, and MGM-16 remains in effect until replaced."
       ],
       "sources": [
         {
